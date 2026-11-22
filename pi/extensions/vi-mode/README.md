@@ -6,7 +6,7 @@ counts, operators, text objects, a register, undo and redo. See
 
 ## Install
 
-`link.sh` links this directory to `~/.pi/agent/extensions/vi-mode`. For just
+`nix/modules/features/pi.nix` links this directory to `~/.pi/agent/extensions/vi-mode`. For just
 this extension:
 
 ```sh
@@ -40,7 +40,7 @@ Commands take counts (`3w`, `2dd`, `d3w`; `2d3w` deletes six words).
 | `i` `a` `I` `A` `o` `O` | Enter INSERT |
 | `u`, ctrl+r | Undo, redo |
 | Esc | Clear a half-typed command; otherwise Pi's Esc (abort a running turn) |
-| Enter | Submit, then back to INSERT |
+| Enter | Submit (in either mode), then NORMAL |
 
 Text objects, after `d`, `c` or `y`:
 
@@ -96,7 +96,7 @@ Other extensions add their own groups, such as `SPC c` for crew.
 
 ### `~/.pi/agent/leader.json`
 
-`link.sh` links it from `pi/leader.json`. It's read at every session start,
+`nix/modules/features/pi.nix` links it from `pi/leader.json`. It's read at every session start,
 so `/reload` picks up edits:
 
 ```json

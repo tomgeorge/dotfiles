@@ -13,7 +13,6 @@
           kubectl
           kubectx
           podman
-          podman-desktop
           podman-tui
           skopeo
         ];

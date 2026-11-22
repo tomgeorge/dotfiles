@@ -25,11 +25,26 @@ in
       userEmail = "thomas.george@chainguard.dev";
       gpgKeyId = "5FA01E687B6E7C0E";
     })
+    # The Chainguard cloud workstations; the username comes from GCP OS Login.
+    (factory.user {
+      name = "tom-workstation";
+      username = "thomas_george_chainguard_dev";
+      userFullName = "Tom George";
+      userEmail = "thomas.george@chainguard.dev";
+      gpgKeyId = "5FA01E687B6E7C0E";
+    })
+    # No gpgKeyId: the unblok box has no key to sign with.
+    (factory.user {
+      name = "tom-unblok";
+      username = "thomas_george_chainguard_dev";
+      userFullName = "Tom George";
+      userEmail = "thomas.george@chainguard.dev";
+    })
     {
       homeManager.tom.imports = [
         hm.default
         hm.gpgTools
-        # Subagent routing is off for now; re-add hm.piRouter to bring it back.
+        hm.piPersonal
         hm.piCheckin
         # docker -> podman only on personal machines; work uses orbstack
         {
@@ -41,7 +56,17 @@ in
       homeManager.tom-work.imports = [
         hm.default
         hm.devWork
-        # Subagent routing is off for now; re-add hm.piRouter to bring it back.
+        hm.piWork
+      ];
+      homeManager.tom-workstation.imports = [
+        hm.headless
+        hm.devWork
+        hm.rex
+      ];
+      homeManager.tom-unblok.imports = [
+        hm.base
+        hm.rex
+        hm.unblok
       ];
     }
   ];
