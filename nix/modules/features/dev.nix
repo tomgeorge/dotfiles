@@ -105,7 +105,18 @@
           glow
           gnupg
           gnutls
+          # Go toolchain. nixpkgs' default go lags behind; some projects need 1.27.
+          go_1_27
+          buf
+          delve
+          go-tools # staticcheck
           golangci-lint
+          gopls
+          gotestsum
+          gotools # goimports, gorename, callgraph, ...
+          protobuf # protoc
+          protoc-gen-go
+          protoc-gen-go-grpc
           herdr
           htop
           hunk
@@ -130,6 +141,9 @@
           yazi
           yq-go
         ];
+
+        # `go install` targets land here.
+        home.sessionPath = [ "$HOME/go/bin" ];
 
         # fut/config.toml (linked by link.sh) lists these by stable path.
         xdg.configFile."fut/extensions".source = "${fut.extensions}/share/fut/extensions";
@@ -157,12 +171,7 @@
         home.packages = [
           # incident.io CLI; not in nixpkgs.
           (pkgs.callPackage ../../pkgs/inc.nix { })
-          # nixpkgs' default go lags behind; some projects need 1.27.
-          pkgs.go_1_27
         ];
-
-        # `go install` targets land here.
-        home.sessionPath = [ "$HOME/go/bin" ];
       };
   };
 }
