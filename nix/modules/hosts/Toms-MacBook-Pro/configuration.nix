@@ -22,7 +22,7 @@
       nix.settings.experimental-features = "nix-command flakes";
 
       environment.systemPackages = with pkgs; [
-        openssl_3_6
+        openssl_4_1
       ];
 
       # Personal tailnet only; the work machine stays off it.
