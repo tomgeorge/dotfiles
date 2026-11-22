@@ -25,6 +25,9 @@
         openssl_3_6
       ];
 
+      # Personal tailnet only; the work machine stays off it.
+      homebrew.casks = [ "tailscale-app" ];
+
       system.configurationRevision = self.rev or self.dirtyRev or null;
       system.stateVersion = 6;
     };
