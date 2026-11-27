@@ -12,7 +12,9 @@
         ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
           pkgs.google-chrome
           pkgs.slack
-          pkgs.spotify
+          # Temporarily disabled: the darwin spotify package fetches its DMG from
+          # web.archive.org, which is currently rate-limiting (HTTP 429).
+          # pkgs.spotify
         ];
       };
 
