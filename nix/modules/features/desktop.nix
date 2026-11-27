@@ -34,7 +34,7 @@
       };
 
     nixos.desktop =
-      { pkgs, ... }:
+      { ... }:
       {
         services.displayManager.ly.enable = true;
         programs.firefox.enable = true;

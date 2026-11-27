@@ -21,6 +21,7 @@
         };
         modules = [
           inputs.self.modules.darwin.${name}
+          inputs.self.modules.darwin.common
           inputs.self.modules.darwin.llm-agents-cache
           inputs.self.modules.darwin.nix-gc
           { nixpkgs.hostPlatform = lib.mkDefault system; }

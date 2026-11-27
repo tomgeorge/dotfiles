@@ -11,7 +11,7 @@
   # Remove this overlay once that PR has merged and landed in our nixpkgs pin.
   flake.modules.darwin.krunkit-firmware = {
     nixpkgs.overlays = [
-      (final: prev: {
+      (_final: prev: {
         krunkit = prev.krunkit.overrideAttrs (old: {
           postInstall = (old.postInstall or "") + ''
             install -Dm444 edk2/KRUN_EFI.silent.fd $out/share/krunkit/KRUN_EFI.silent.fd

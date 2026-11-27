@@ -107,7 +107,6 @@
           buf
           delve
           go-tools # staticcheck
-          golangci-lint
           gopls
           gotestsum
           gotools # goimports, gorename, callgraph, ...
@@ -129,7 +128,6 @@
           slides
           stow
           tmux
-          tree-sitter
           # uvx runs Python MCP servers (pi.nix) by a stable, non-mise path.
           uv
           yazi
