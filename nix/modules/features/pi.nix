@@ -145,6 +145,14 @@ in
       {
         pi.mcpServers = sharedMcpServers config // {
           fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
+          # Claude Desktop's Notes extension, which the weekly-review skill was
+          # written against; it exists only while Claude Desktop has it installed.
+          apple-notes = {
+            command = "${config.home.profileDirectory}/bin/node";
+            args = [
+              "${config.home.homeDirectory}/Library/Application Support/Claude/Claude Extensions/ant.dir.ant.anthropic.notes/server/index.js"
+            ];
+          };
           ynab = {
             command = "${config.home.profileDirectory}/bin/npx";
             args = [
