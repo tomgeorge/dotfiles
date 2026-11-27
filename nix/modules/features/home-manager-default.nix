@@ -8,6 +8,7 @@
     homeManager.headless = {
       imports = with inputs.self.modules.homeManager; [
         base
+        bwp
         containers
         dev
         editing

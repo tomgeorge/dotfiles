@@ -89,7 +89,6 @@
         home.packages = with pkgs; [
           agent-browser
           bat
-          bitwarden-cli
           llm.claude-code
           llm.codex
           coreutils
