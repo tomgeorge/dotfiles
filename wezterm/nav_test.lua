@@ -44,27 +44,25 @@ local function pane(process, user_vars)
 	}
 end
 
--- front
+-- vim_in_front
 for process, want in pairs({
-	["/etc/profiles/per-user/me/bin/herdr"] = "herdr",
-	["/nix/store/abc-neovim/bin/nvim"] = "vim",
-	["/usr/bin/vim.basic"] = "vim",
-	["C:\\bin\\NVIM.EXE"] = "vim",
+	["/nix/store/abc-neovim/bin/nvim"] = true,
+	["/usr/bin/vim.basic"] = true,
+	["C:\\bin\\NVIM.EXE"] = true,
 	["/usr/bin/vimtutor"] = false,
 	["/bin/fish"] = false,
-	["herdr-nav"] = false,
 	[""] = false,
 }) do
-	eq(nav.front(pane(process)) or false, want, "front(" .. process .. ")")
+	eq(nav.vim_in_front(pane(process)), want, "vim_in_front(" .. process .. ")")
 end
-eq(nav.front(pane(nil)), nil, "front(nil)") -- mux panes may not report one
+eq(nav.vim_in_front(pane(nil)), false, "vim_in_front(nil)") -- mux panes may not report one
 
 -- nvim over ssh announces itself; the var is only trusted while ssh is in
 -- front, so one left behind by a dropped connection doesn't trap the keys.
-eq(nav.front(pane("/usr/bin/ssh", { tg_nav_vim = "1" })), "vim", "front(ssh, nvim announced)")
-eq(nav.front(pane("/usr/bin/ssh", { tg_nav_vim = "" })), nil, "front(ssh, nvim gone)")
-eq(nav.front(pane("/usr/bin/ssh")), nil, "front(ssh)")
-eq(nav.front(pane("/bin/fish", { tg_nav_vim = "1" })), nil, "front(fish, stale var)")
+eq(nav.vim_in_front(pane("/usr/bin/ssh", { tg_nav_vim = "1" })), true, "vim_in_front(ssh, nvim announced)")
+eq(nav.vim_in_front(pane("/usr/bin/ssh", { tg_nav_vim = "" })), false, "vim_in_front(ssh, nvim gone)")
+eq(nav.vim_in_front(pane("/usr/bin/ssh")), false, "vim_in_front(ssh)")
+eq(nav.vim_in_front(pane("/bin/fish", { tg_nav_vim = "1" })), false, "vim_in_front(fish, stale var)")
 eq(
 	nav.nav_action(pane("/usr/bin/ssh", { tg_nav_vim = "1" }), "h", "Left"),
 	{ "SendKey", { key = "h", mods = "CTRL" } },
@@ -73,18 +71,11 @@ eq(
 
 -- ctrl+hjkl
 local send_h = { "SendKey", { key = "h", mods = "CTRL" } }
-eq(nav.nav_action(pane("/bin/herdr"), "h", "Left"), send_h, "ctrl+h to herdr")
 eq(nav.nav_action(pane("/bin/nvim"), "h", "Left"), send_h, "ctrl+h to nvim")
 eq(nav.nav_action(pane("/bin/fish"), "h", "Left"), { "ActivatePaneDirection", "Left" }, "ctrl+h in fish")
 
--- ctrl+a
-eq(nav.leader_action(pane("/bin/herdr")), { "SendKey", { key = "a", mods = "CTRL" } }, "ctrl+a to herdr")
-local leader = { "ActivateKeyTable", { name = "leader", one_shot = true, timeout_milliseconds = 1000 } }
-eq(nav.leader_action(pane("/bin/fish")), leader, "ctrl+a in fish")
-eq(nav.leader_action(pane("/bin/nvim")), leader, "ctrl+a in nvim is still WezTerm's leader")
-
--- apply_to_config binds ctrl+a and ctrl+hjkl to callbacks that perform the
--- chosen action on the pane.
+-- apply_to_config binds ctrl+a to the leader table, cmd+]/[ to WezTerm's
+-- tabs, and ctrl+hjkl to callbacks that perform the chosen action on the pane.
 local config = { keys = { { key = "q" } } }
 local leader_keys = { { key = "c" } }
 nav.apply_to_config(config, leader_keys)
@@ -95,13 +86,13 @@ for _, k in ipairs(config.keys) do
 end
 eq(bound, { "q", "a/CTRL", "h/CTRL", "j/CTRL", "k/CTRL", "l/CTRL", "]/SUPER", "[/SUPER" }, "bound keys")
 
--- cmd+]/[: herdr gets its prefix+]/[ (tg.nav); elsewhere WezTerm's tabs.
 eq(
-	nav.tab_action(pane("/bin/herdr"), "]", 1),
-	{ "Multiple", { { "SendKey", { key = "a", mods = "CTRL" } }, { "SendKey", { key = "]" } } } },
-	"cmd+] to herdr"
+	config.keys[2].action,
+	{ "ActivateKeyTable", { name = "leader", one_shot = true, timeout_milliseconds = 1000 } },
+	"ctrl+a action"
 )
-eq(nav.tab_action(pane("/bin/fish"), "[", -1), { "ActivateTabRelative", -1 }, "cmd+[ in fish")
+eq(config.keys[7].action, { "ActivateTabRelative", 1 }, "cmd+] action")
+eq(config.keys[8].action, { "ActivateTabRelative", -1 }, "cmd+[ action")
 
 local performed
 local window = {

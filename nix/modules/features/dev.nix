@@ -114,7 +114,6 @@
           protobuf # protoc
           protoc-gen-go
           protoc-gen-go-grpc
-          herdr
           htop
           llm.hunk
           jq

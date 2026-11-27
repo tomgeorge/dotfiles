@@ -28,18 +28,10 @@ link() {
 link nvim ~/.config/nvim
 link wezterm ~/.config/wezterm
 link ghostty ~/.config/ghostty
-# Only the config file: ~/.config/herdr also holds sockets, logs and plugins.json.
-link herdr/config.toml ~/.config/herdr/config.toml
 # Only the config file: dinky keeps nothing else there, but it writes a default
 # config when the path is missing, so link it before dinky's first run.
 link dinky/dinky.toml ~/.config/dinky/dinky.toml
 link sketchybar ~/.config/sketchybar
-# herdr-nav (which nvim runs at its edge) and the herdr plugins are
-# installed by `make link` in herdr-plugins/, which builds them first.
 link claude/hooks ~/.claude/hooks
 # pi's config, extensions, and the skill directories are managed by
 # nix/modules/features/pi.nix.
-
-if [[ ! -x ~/.local/bin/herdr-nav ]]; then
-  echo "note: herdr-nav isn't installed; run \`make link\` in herdr-plugins/ (nvim can't hand off to herdr or WezTerm without it)" >&2
-fi
