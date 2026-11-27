@@ -11,7 +11,6 @@
         users.users.${config.user.username}.shell = pkgs.fish;
 
         homebrew.enableFishIntegration = true;
-
       };
 
     nixos.fish =
@@ -23,7 +22,15 @@
       };
 
     homeManager.fish =
-      { pkgs, ... }:
+      {
+        pkgs,
+        # Set only when home-manager runs inside nix-darwin or NixOS.
+        osConfig ? null,
+        ...
+      }:
+      let
+        flake = "$HOME/git/dotfiles/nix";
+      in
       {
         home.shell.enableFishIntegration = true;
 
@@ -40,11 +47,16 @@
                 "diskutil erasevolume HFS+ 'RAMDisk' $(hdiutil attach -nomount ram://2048)"
               else
                 "echo 'not implemented'";
+            # darwin-rebuild and nixos-rebuild pick the config by hostname.
             rebuild =
-              if pkgs.stdenv.hostPlatform.isDarwin then
-                "sudo darwin-rebuild switch --flake $HOME/git/dotfiles/nix"
+              if osConfig == null then
+                # Standalone home-manager: the cloud workstations, whose
+                # config is named after the node (see workstation/README.md).
+                "home-manager switch --flake ${flake}#(hostname | string replace -r '.*-cgw-' '')"
+              else if pkgs.stdenv.hostPlatform.isDarwin then
+                "sudo darwin-rebuild switch --flake ${flake}"
               else
-                "sudo nixos-rebuild switch --flake $HOME/git/dotfiles/nix#meerkat";
+                "sudo nixos-rebuild switch --flake ${flake}";
           };
           interactiveShellInit = ''
             set -g fish_key_bindings fish_vi_key_bindings

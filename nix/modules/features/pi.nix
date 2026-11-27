@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ ... }:
 
 let
   # MCP servers both Macs use. hey comes from the user's nix profile.

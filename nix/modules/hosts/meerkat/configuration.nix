@@ -2,7 +2,7 @@
 
 {
   flake.modules.nixos.meerkat =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = [
         ./_hardware-configuration.nix

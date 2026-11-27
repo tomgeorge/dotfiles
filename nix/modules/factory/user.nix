@@ -11,7 +11,7 @@
     }:
     {
       darwin."${name}" =
-        { pkgs, ... }:
+        { ... }:
         {
           imports = [ inputs.self.modules.darwin.userOptions ];
 

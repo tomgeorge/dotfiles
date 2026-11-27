@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  inputs,
-  ...
-}:
+{ inputs, ... }:
 
 {
   flake.modules = {
@@ -22,20 +17,31 @@
       };
 
     darwin.apps =
-      { pkgs, config, ... }:
+      {
+        pkgs,
+        lib,
+        config,
+        ...
+      }:
       {
         environment.systemPackages = with pkgs; [
           raycast
         ];
 
         homebrew.enable = true;
-        homebrew.taps = builtins.attrNames config.nix-homebrew.taps ++ [
-          # Homebrew 6 refuses non-official taps unless marked trusted (see work-apps.nix).
+        # Declare each tap nix-homebrew pins once, by its short name (owner/repo
+        # without "homebrew-"). Homebrew 6 enables HOMEBREW_REQUIRE_TAP_TRUST,
+        # which refuses formulae from non-official taps unless marked trusted.
+        homebrew.taps = map (
+          tap:
+          let
+            name = lib.replaceStrings [ "/homebrew-" ] [ "/" ] tap;
+          in
           {
-            name = "artemyurov/tomobar";
-            trusted = true;
+            inherit name;
+            trusted = !lib.hasPrefix "homebrew/" name;
           }
-        ];
+        ) (builtins.attrNames config.nix-homebrew.taps);
         homebrew.onActivation.cleanup = "uninstall";
         homebrew.casks = [
           "betterdisplay"
