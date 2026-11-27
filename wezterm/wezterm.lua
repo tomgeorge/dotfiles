@@ -21,8 +21,8 @@ local config = {
 	use_fancy_tab_bar = false,
 }
 
--- ctrl+a is the leader unless herdr is in front (see nav.lua); these run
--- from a one-shot key table after it.
+-- ctrl+a is the leader (see nav.lua); these run from a one-shot key table
+-- after it.
 local leader_keys = {
 	-- Send ctrl+a when you press it twice
 	{ key = "a", mods = "CTRL", action = act.SendKey({ key = "a", mods = "CTRL" }) },

@@ -1,6 +1,6 @@
 local M = {}
 
--- At nvim's edge these hand off to herdr/WezTerm (lua/nav.lua).
+-- At nvim's edge these hand off to WezTerm (lua/nav.lua).
 M.window = {
   n = {
     ["<C-l>"] = {

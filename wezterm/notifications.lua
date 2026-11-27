@@ -129,7 +129,7 @@ function M.apply_to_config(config)
   end)
 
   -- Leader+n: jump to next notifying pane. With nav.lua the leader is a key
-  -- table (ctrl+a goes to herdr when it's in front), so bind it there.
+  -- table, so bind it there.
   local leader_table = config.key_tables and config.key_tables.leader
   table.insert(leader_table or config.keys, {
     key = "n",
