@@ -39,6 +39,9 @@ stdenvNoCC.mkDerivation {
   # symlinks to find the rest of the release, so bin/ can point into it.
   installPhase = ''
     runHook preInstall
+    # The tarball was made with macOS tar, so it carries AppleDouble ._* files.
+    # Extracted as real files inside the .app, they break its code signature.
+    find . -name '._*' -delete
     mkdir -p $out/share/terminal-browser $out/bin
     cp -R . $out/share/terminal-browser
     ln -s ../share/terminal-browser/bin/terminal-browser $out/bin/terminal-browser
