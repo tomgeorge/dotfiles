@@ -21,9 +21,13 @@ Tool names below are the Claude connectors'. Other clients name the tools and th
 - **Apple Notes:** create the review note in the default location unless the user names a folder. Never delete notes.
 
 ## Tool quirks
-- `Fantastical:queryCalendarItems` with only `when` (no `query`) returns everything in the window. Keep only `title`, `startDate`, `endDate` and `calendarId` from each event.
+- `Fantastical:queryCalendarItems` with only `when` (no `query`) returns everything in the window. Keep only `title`, `startDate`, `endDate` and `calendarId` from each event. Drop items from calendars whose `sourceName` is `Todoist` (and the Google "Todoist" calendar): they duplicate tasks. The partner's shifts also appear in the shared Tom and Chelsea calendar ("liver", "nights").
 - `Todoist:find-tasks` takes filter strings (`"no date"`, `"overdue"`, `"7 days"`, `"##Project"`). `limit` must be ≤ 100; page with the returned cursor.
 - HEY MCP tools take `{"action": "...", "params": {...}}`. `{"action": "describe", "params": {"action": "NAME"}}` returns an action's parameters; use it instead of guessing.
+- HEY MCP results have no `structuredContent`: `JSON.parse(r.content[0].text)`. Imbox rows are at `results.postings`; page with `next_page`.
+- Mail bodies: `hey_threads` `get_topic_entries {topicId}` gives entry ids, then `get_message {messageId}`. Its `content` is Trix HTML with the real HTML entity-encoded inside: decode `&quot; &lt; &gt; &amp;` twice, then strip tags.
+- `get_clearances` lists senders only with `params: {include_clearances: true}`.
+- Apple Notes: `get_note_content({note_name})` and `add_note({name, content})`. Neither takes an id.
 - A HEY box row has an `id` (the box item, for seen, unseen and move) and a `topic_id` (the thread, for reading). A `kind: "bundle"` row groups one sender's unseen threads and has no `topic_id`.
 - "Clearance" means a Screener decision. `get_clearances` is the pending queue; `update_clearance` screens one sender in or out.
 - Confirm these every time, on their own and never in a batch: `punt_clearances` (clears the **whole** Screener), `bulk_update_clearances` (screens senders **out** only, so approving several senders means several `update_clearance` calls), and `mark_box_seen` (marks a whole box seen).
@@ -106,7 +110,6 @@ Find old undated tasks (`filter: "no date & created before: -14 days"`). In batc
 ## Phase 7: Plan the week
 1. Show the coming week by day, highlighting travel, deadlines, the partner's shifts, 1:1s, social events and holidays. Ask what needs prep, and capture prep tasks with due dates.
 2. Show deadlines in the next 14 days. Ask whether any should move up or be broken down.
-3. Ask: "If only three things happened this week, what would make it a win?" Capture them as P1 tasks.
 
 ## Phase 8: Write the review note
 Create an Apple Note titled `Weekly Review — YYYY-MM-DD` with `add_note`. First read the most recent earlier `Weekly Review — *` note with `get_note_content`, and mirror its format if it has changed.
@@ -123,8 +126,6 @@ Apple Notes takes HTML, not Markdown, which shows as literal text. Escape `&`, `
 <div><b>Wins / lessons</b></div>
 <ul><li>[the user's words]</li></ul>
 <div><b><span style="font-size: 18px">This week ([date range])</span></b></div>
-<div><b>Top 3 outcomes</b></div>
-<ol><li></li><li></li><li></li></ol>
 <div><b>Calendar (key items)</b></div>
 <ul><li><b>Mon M/D</b> — [events]</li></ul>
 <div><b>Deadlines &amp; watch-outs</b></div>
@@ -147,6 +148,12 @@ Apple Notes takes HTML, not Markdown, which shows as literal text. Escape `&`, `
 Ask once: "Run the agent harness retro too?" If yes and you're in pi, follow `~/.pi/agent/prompts/retro.md` with 7 days, show its numbered proposals, and apply only the ones the user names. Outside pi, mention `/retro` and move on. Add `Harness retro: N proposals, M applied` to the note's System hygiene section.
 
 ## Phase 10: Wrap up
-Say briefly what was cleaned up, where the note is, and the top 3 outcomes. No motivational close.
+Say briefly what was cleaned up, and where the note is. No motivational close.
+
+Always end the review with the **week at a glance**, as plain Markdown in chat (no colours or scripts): re-query the calendar and Todoist (`find-tasks-by-date`, `startDate: "today"`, through next Monday) so it reflects every change made during the review. Group by day, today first. Each day's line carries all-day items (birthdays, the partner's shifts, holidays, parties); under it list timed events in time order, then that day's tasks. Prefix each calendar event with 📅 and each task with ☐ (the user likes the 📅). Tag every row with its source:
+- `[Work]` the Chainguard calendar; `[Us]` the shared Tom and Chelsea calendar; `[Personal]` the Google Default, iCloud Home and Family calendars; `[Partner]` QGenda; `[Holiday]`, `[Birthday]`.
+- `[Todoist: Project]` for tasks, and for Todoist items that show up on the calendar (show those once, as tasks). Mark P1 tasks.
+
+Skip standups and all-hands. End with a Waiting / deadlines block and one or two watch-outs (overloaded days, clashes, prep needed).
 
 If a tool fails, tell the user and ask whether to retry, skip, or stop. Never archive Todoist projects; suggest candidates.
