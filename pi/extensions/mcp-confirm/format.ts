@@ -100,6 +100,6 @@ function scalar(value: unknown): string {
 
 // Arguments come from the model, so control characters (ANSI escapes, carriage
 // returns) could hide or rewrite what the dialog shows. Show them escaped.
-function clean(text: string): string {
+export function clean(text: string): string {
   return text.replace(/\t/g, "  ").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }

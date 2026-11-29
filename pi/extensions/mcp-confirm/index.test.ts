@@ -10,14 +10,16 @@ type Handler = (event: unknown, ctx: unknown) => Promise<unknown>;
 
 // Pins the gate end to end: which calls pass, which ask, and what they say.
 function gate(tools: Tool[], answer = false) {
-  let handler: Handler | undefined;
-  const pi = { on: (_event: string, h: Handler) => { handler = h; }, getAllTools: () => tools };
+  const handlers = new Map<string, Handler>();
+  const pi = { on: (event: string, h: Handler) => { handlers.set(event, h); }, getAllTools: () => tools };
   mcpConfirm(pi as never);
   const prompts: [string, string][] = [];
   const ui = { confirm: async (title: string, body: string) => (prompts.push([title, body]), answer) };
   const call = (toolName: string, input: Record<string, unknown> = {}, hasUI = true) =>
-    handler!({ type: "tool_call", toolCallId: "c1", toolName, input }, { hasUI, ui });
-  return { call, prompts };
+    handlers.get("tool_call")!({ type: "tool_call", toolCallId: "c1", toolName, input }, { hasUI, ui });
+  const result = (toolName: string, structuredContent: unknown) =>
+    handlers.get("tool_result")!({ type: "tool_result", toolName, input: {}, content: [], structuredContent, isError: false }, {});
+  return { call, result, prompts };
 }
 
 test("non-MCP tools and read-only MCP tools pass without asking", async () => {
@@ -57,4 +59,13 @@ test("without a UI, calls that need confirmation are blocked", async () => {
   });
   assert.equal(await g.call("mcp__fantastical__queryCalendarItems", {}, false), undefined);
   assert.deepEqual(g.prompts, []);
+});
+
+test("Todoist prompts name tasks that an earlier Todoist result returned", async () => {
+  const g = gate([]);
+  await g.result("mcp__todoist__find_tasks", { tasks: [{ id: "t1", content: "Buy milk" }] });
+  await g.result("mcp__slack__search", { tasks: [{ id: "t2", content: "Not from Todoist" }] });
+  await g.call("mcp__todoist__complete_tasks", { ids: ["t1", "t2"] });
+  assert.match(g.prompts[0]?.[1] ?? "", /│ complete │ Buy milk +│/);
+  assert.match(g.prompts[0]?.[1] ?? "", /│ complete │ #t2 \(name unknown/);
 });

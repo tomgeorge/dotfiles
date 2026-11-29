@@ -10,6 +10,13 @@ pi reports itself blocked (OSC 7501), so Rex marks the tab. RPC clients get Pi's
 Calls from codemode scripts
 are gated too. Without a UI (print mode), those calls are blocked.
 
+Todoist task writes (`add_tasks`, `update_tasks`, `reschedule_tasks`,
+`complete_tasks`, `uncomplete_tasks`, `delete_object`) get one row per task
+instead: the task's name, then the fields the call sets, with project, section,
+and parent IDs shown as names. Names come from Todoist's earlier results in the
+session (`find_tasks` and the like), not from the model's arguments; an ID
+Todoist hasn't returned yet shows as `#<id>`.
+
 The hints are the server's claim, not verified. A tool without them counts as
 a write.
 
