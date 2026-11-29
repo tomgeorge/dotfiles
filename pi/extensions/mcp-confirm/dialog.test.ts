@@ -3,7 +3,7 @@ import { test } from "node:test";
 // Installs stand-ins for Pi's packages; dialog.ts imports pi-tui, so it's loaded after.
 import "../test-support/fake-pi.ts";
 
-const { confirmComponent } = await import("./dialog.ts");
+const { askToAllow, confirmComponent } = await import("./dialog.ts");
 
 const paint = { accent: (s: string) => s, dim: (s: string) => s };
 const keys = { matches: (data: string, id: string) => (id === "tui.select.confirm" ? data === "\r" : data === "\x1b") };
@@ -37,4 +37,11 @@ test("y and Enter allow; n and Esc deny; other keys do nothing", () => {
     c.handleInput(key);
     assert.deepEqual(answers, [want], key);
   }
+});
+
+test("the TUI dialog reports pi as blocked on permission, so Rex shows it waiting", async () => {
+  let opts: unknown;
+  const ctx = { mode: "tui", ui: { custom: async (_f: unknown, o: unknown) => ((opts = o), true) } };
+  assert.equal(await askToAllow(ctx as never, { title: "Allow slack › send?", rows: [] }), true);
+  assert.deepEqual(opts, { blocked: { kind: "permission", message: "Allow slack › send?" } });
 });

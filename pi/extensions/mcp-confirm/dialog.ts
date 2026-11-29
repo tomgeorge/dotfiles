@@ -39,13 +39,17 @@ export function confirmComponent(call: Call, paint: Paint, keys: Keys, done: (ok
 /** Asks with the table dialog in the TUI; RPC clients get the plain confirm with the same table as text. */
 export async function askToAllow(ctx: ExtensionContext, call: Call): Promise<boolean> {
   if (ctx.mode === "tui") {
-    return ctx.ui.custom<boolean>((_tui, theme, keybindings, done) =>
-      confirmComponent(
-        call,
-        { accent: (s) => theme.fg("accent", theme.bold(s)), dim: (s) => theme.fg("dim", s) },
-        keybindings,
-        done,
-      ),
+    return ctx.ui.custom<boolean>(
+      (_tui, theme, keybindings, done) =>
+        confirmComponent(
+          call,
+          { accent: (s) => theme.fg("accent", theme.bold(s)), dim: (s) => theme.fg("dim", s) },
+          keybindings,
+          done,
+        ),
+      // Custom components don't report program status on their own; without this,
+      // Rex's tab marker and Activity sidebar never show pi waiting on the prompt.
+      { blocked: { kind: "permission", message: call.title } },
     );
   }
   const body = [call.summary, boxTable(call.rows, 80).join("\n")].filter((s) => s).join("\n\n");
