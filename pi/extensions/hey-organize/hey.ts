@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { userInfo } from "node:os";
+import { type Email, type Names, NO_NAMES } from "./names.ts";
 
 // Same binary the hey MCP servers in nix/modules/features/pi.nix run, so the tools and the MCP servers share one login.
 // The username differs per machine (tgeorge personal, tom.george work), so derive it.
@@ -117,23 +118,59 @@ export function runHey(args: string[], signal?: AbortSignal, bin = HEY_BIN): Pro
   });
 }
 
-/** One line for the confirmation prompt. */
-export function summarize(op: Op): string {
+const BOX_NAMES: Record<Box, string> = { feed: "the Feed", trail: "the Paper Trail", aside: "Set Aside", imbox: "the Imbox" };
+const BUBBLE_NAMES: Record<Exclude<BubbleWhen, "on">, string> = {
+  now: "now",
+  tomorrow: "tomorrow morning",
+  weekend: "Saturday morning",
+  "next-week": "Monday morning",
+};
+
+/** What an op will do, for the confirmation prompt: a heading, then one line per email by subject. */
+export function summarize(op: Op, names: Names = NO_NAMES): string {
   switch (op.kind) {
     case "move":
-      return `Move ${op.postingIds.length} email(s) to ${op.to}: ${op.postingIds.join(", ")}`;
+      return describe(`Move ${count(op.postingIds, "email")} to ${BOX_NAMES[op.to]}`, op.postingIds, names.postings);
     case "label":
-      return `Add label ${op.labelId} to ${op.postingIds.length} email(s): ${op.postingIds.join(", ")}`;
+      return describe(`Add label ${named(names.labels, op.labelId)} to ${count(op.postingIds, "email")}`, op.postingIds, names.postings);
     case "collection":
-      return `Add ${op.threadIds.length} thread(s) to collection ${op.collectionId}: ${op.threadIds.join(", ")}`;
+      return describe(
+        `Add ${count(op.threadIds, "thread")} to collection ${named(names.collections, op.collectionId)}`,
+        op.threadIds,
+        names.threads,
+      );
     case "seen":
-      return `Mark ${op.postingIds.length} email(s) seen: ${op.postingIds.join(", ")}`;
+      return describe(`Mark ${count(op.postingIds, "email")} seen`, op.postingIds, names.postings);
     case "bubble":
-      return `Bubble up ${op.postingIds.length} email(s) ${op.when === "on" ? `on ${op.on}` : op.when}: ${op.postingIds.join(", ")}`;
+      return describe(
+        `Bubble up ${count(op.postingIds, "email")} ${op.when === "on" ? `on ${op.on}` : BUBBLE_NAMES[op.when]}`,
+        op.postingIds,
+        names.postings,
+      );
     case "bubble-pop":
-      return `Cancel bubble-up on ${op.postingIds.length} email(s): ${op.postingIds.join(", ")}`;
+      return describe(`Cancel bubble-up on ${count(op.postingIds, "email")}`, op.postingIds, names.postings);
     case "list-labels":
     case "list-collections":
       return op.kind;
   }
+}
+
+function describe(heading: string, ids: number[], emails: ReadonlyMap<number, Email>): string {
+  return [`${heading}:`, ...[...new Set(ids)].map((id) => `• ${emailLine(id, emails.get(id))}`)].join("\n");
+}
+
+// IDs show only when the subject is unknown: they're what the user can't read.
+function emailLine(id: number, email: Email | undefined): string {
+  if (!email) return `#${id} (subject unknown: not in a HEY listing this session)`;
+  return email.sender ? `${email.subject} — ${email.sender}` : email.subject;
+}
+
+function named(names: ReadonlyMap<number, string>, id: number): string {
+  const name = names.get(id);
+  return name === undefined ? `#${id}` : `"${name}" (#${id})`;
+}
+
+function count(ids: number[], noun: string): string {
+  const n = new Set(ids).size;
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }

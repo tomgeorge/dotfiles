@@ -2,6 +2,7 @@ import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { BOXES, type Box, BUBBLE_WHEN, buildArgs, MAX_IDS, type Op, runHey, summarize } from "./hey.ts";
+import { findNames, findNamesInText, NO_NAMES, type Names, withNames } from "./names.ts";
 
 // The hey MCP server can't label or collect, and its write domains also send
 // and trash mail. These tools expose only the organizing subcommands of the
@@ -24,24 +25,32 @@ const namespace = {
   ].join("\n"),
 };
 
-async function confirmed(op: Op, ctx: ExtensionContext): Promise<void> {
-  if (!ctx.hasUI) throw new Error("HEY writes need confirmation, but no UI is available");
-  if (!(await ctx.ui.confirm("Allow HEY change?", summarize(op)))) throw new Error("User declined the HEY change");
-}
-
-function result(op: Op, data: unknown) {
-  return {
-    content: [{ type: "text" as const, text: `${summarize(op)}: done\n${JSON.stringify(data)}` }],
-    details: undefined,
-  };
-}
-
-async function confirmAndRun(op: Op, signal: AbortSignal | undefined, ctx: ExtensionContext) {
-  await confirmed(op, ctx);
-  return result(op, await runHey(buildArgs(op), signal));
-}
-
 export default function (pi: ExtensionAPI) {
+  // Subjects and names HEY has returned this session, so prompts can show them instead of IDs.
+  let names: Names = NO_NAMES;
+  pi.on("tool_result", (event) => {
+    if (!event.toolName.startsWith("mcp__hey__") || event.isError) return;
+    const found = event.content.flatMap((c) => (c.type === "text" ? findNamesInText(c.text) : []));
+    if (found.length > 0) names = withNames(names, found);
+  });
+
+  async function confirmed(op: Op, ctx: ExtensionContext): Promise<void> {
+    if (!ctx.hasUI) throw new Error("HEY writes need confirmation, but no UI is available");
+    if (!(await ctx.ui.confirm("Allow HEY change?", summarize(op, names)))) throw new Error("User declined the HEY change");
+  }
+
+  function result(op: Op, data: unknown) {
+    return {
+      content: [{ type: "text" as const, text: `Done. ${summarize(op, names)}\n${JSON.stringify(data)}` }],
+      details: undefined,
+    };
+  }
+
+  async function confirmAndRun(op: Op, signal: AbortSignal | undefined, ctx: ExtensionContext) {
+    await confirmed(op, ctx);
+    return result(op, await runHey(buildArgs(op), signal));
+  }
+
   const write = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true };
   const read = { readOnlyHint: true, openWorldHint: true };
 
@@ -154,6 +163,7 @@ export default function (pi: ExtensionAPI) {
       parameters: Type.Object({}),
       async execute(_id, _params, signal) {
         const data = await runHey(buildArgs({ kind }), signal);
+        names = withNames(names, findNames(data));
         return { content: [{ type: "text", text: JSON.stringify(data) }], details: undefined };
       },
     });

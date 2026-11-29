@@ -19,8 +19,12 @@ turning on `move_topic` also turns on sending, replying, and emptying Trash.
 These tools run fixed `hey` subcommands with validated integer IDs, without a
 shell, so the model can't reach anything else in the CLI.
 
-Each write asks for confirmation and shows the IDs, once per call; the tools
-take up to 100 IDs so a batch is one prompt. Without a UI (print mode), writes
+Each write asks for confirmation once per call; the tools take up to 100 IDs
+so a batch is one prompt. The prompt lists each email by subject and sender,
+and labels and collections by name. Those names come from what HEY returned
+earlier in the session: `mcp__hey__*` box, thread, and search results, and
+`hey_list_labels`/`hey_list_collections`. An ID HEY hasn't listed yet shows as
+`#<id>`. Without a UI (print mode), writes
 are refused. Creating or deleting labels and collections isn't exposed.
 
 ## IDs

@@ -3,6 +3,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { allowed, loadAllowlist } from "./allow.ts";
 import { askToAllow } from "./dialog.ts";
 import { argRows, describeTool } from "./format.ts";
+import { findTodoistNames, todoistRows, type TodoistNames } from "./todoist.ts";
 
 const ALLOWLIST = fileURLToPath(new URL("./readonly.json", import.meta.url));
 
@@ -19,6 +20,14 @@ export default function (pi: ExtensionAPI) {
     console.error(`mcp-confirm: ignoring allowlist: ${error instanceof Error ? error.message : String(error)}`);
   }
 
+  // Task, project, and section names Todoist has returned this session, so prompts can show them instead of IDs.
+  let todoistNames: TodoistNames = new Map();
+  pi.on("tool_result", (event) => {
+    if (!event.toolName.startsWith("mcp__todoist__") || event.isError) return;
+    const found = findTodoistNames(event.structuredContent);
+    if (found.length > 0) todoistNames = new Map([...todoistNames, ...found]);
+  });
+
   pi.on("tool_call", async (event, ctx) => {
     if (!event.toolName.startsWith("mcp__")) return;
     const tool = pi.getAllTools().find((t) => t.name === event.toolName);
@@ -28,7 +37,7 @@ export default function (pi: ExtensionAPI) {
     if (!ctx.hasUI) {
       return { block: true, reason: `${event.toolName} may modify data and needs confirmation, but no UI is available` };
     }
-    const ok = await askToAllow(ctx, { ...describeTool(event.toolName, tool?.description), rows: argRows(event.input) });
+    const ok = await askToAllow(ctx, { ...describeTool(event.toolName, tool?.description), rows: todoistRows(event.toolName, event.input, todoistNames) ?? argRows(event.input) });
     if (!ok) return { block: true, reason: `User declined ${event.toolName}` };
   });
 }

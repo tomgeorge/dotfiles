@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { buildArgs, MAX_IDS, parseResult, runHey, summarize } from "./hey.ts";
+import { NO_NAMES, withNames } from "./names.ts";
 
 test("buildArgs maps each op to its one subcommand", () => {
   assert.deepEqual(buildArgs({ kind: "move", postingIds: [1, 2], to: "trail" }), ["move", "1", "2", "--to", "trailbox", "--json"]);
@@ -62,16 +63,23 @@ test("parseResult prefers any JSON on stdout over stderr's envelope, but not nul
   assert.throws(() => parseResult("", "", 1), /no output/);
 });
 
-test("summarize describes each write op", () => {
-  assert.equal(summarize({ kind: "move", postingIds: [1, 2], to: "trail" }), "Move 2 email(s) to trail: 1, 2");
-  assert.equal(summarize({ kind: "label", postingIds: [3], labelId: 9 }), "Add label 9 to 1 email(s): 3");
-  assert.equal(summarize({ kind: "collection", threadIds: [4, 5], collectionId: 8 }), "Add 2 thread(s) to collection 8: 4, 5");
-  assert.equal(summarize({ kind: "seen", postingIds: [5] }), "Mark 1 email(s) seen: 5");
-  assert.equal(summarize({ kind: "bubble", postingIds: [1], when: "weekend" }), "Bubble up 1 email(s) weekend: 1");
-  assert.equal(summarize({ kind: "bubble", postingIds: [1], when: "on", on: "2026-11-02" }), "Bubble up 1 email(s) on 2026-11-02: 1");
-  assert.equal(summarize({ kind: "bubble-pop", postingIds: [3] }), "Cancel bubble-up on 1 email(s): 3");
+test("summarize names each email by subject, falling back to its ID", () => {
+  const names = withNames(NO_NAMES, [
+    { kind: "email", postingId: 1, threadId: 11, email: { subject: "Invoice", sender: "Acme" } },
+    { kind: "email", postingId: 3, threadId: 13, email: { subject: "No sender" } },
+    { kind: "label", id: 9, name: "Receipts" },
+    { kind: "collection", id: 8, name: "Trips" },
+  ]);
+  const unknown = (id: number) => `• #${id} (subject unknown: not in a HEY listing this session)`;
+  assert.equal(summarize({ kind: "move", postingIds: [1, 2, 1], to: "trail" }, names), `Move 2 emails to the Paper Trail:\n• Invoice — Acme\n${unknown(2)}`);
+  assert.equal(summarize({ kind: "label", postingIds: [3], labelId: 9 }, names), 'Add label "Receipts" (#9) to 1 email:\n• No sender');
+  assert.equal(summarize({ kind: "label", postingIds: [3], labelId: 7 }, names), "Add label #7 to 1 email:\n• No sender");
+  assert.equal(summarize({ kind: "collection", threadIds: [11, 1], collectionId: 8 }, names), `Add 2 threads to collection "Trips" (#8):\n• Invoice — Acme\n${unknown(1)}`);
+  assert.equal(summarize({ kind: "seen", postingIds: [5] }), `Mark 1 email seen:\n${unknown(5)}`);
+  assert.equal(summarize({ kind: "bubble", postingIds: [1], when: "weekend" }, names), "Bubble up 1 email Saturday morning:\n• Invoice — Acme");
+  assert.equal(summarize({ kind: "bubble", postingIds: [1], when: "on", on: "2026-11-02" }, names), "Bubble up 1 email on 2026-11-02:\n• Invoice — Acme");
+  assert.equal(summarize({ kind: "bubble-pop", postingIds: [1] }, names), "Cancel bubble-up on 1 email:\n• Invoice — Acme");
   assert.equal(summarize({ kind: "list-labels" }), "list-labels");
-  assert.equal(summarize({ kind: "list-collections" }), "list-collections");
 });
 
 test("runHey surfaces hey's exit code and rejects when hey can't start", async () => {
