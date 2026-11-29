@@ -1,7 +1,10 @@
 {
-  "comment": "MCP tools I vouch for as read-only although their server doesn't set readOnlyHint. Exact names, or a prefix ending in *. Keep this short; anything listed runs without confirmation, including headless.",
+  "comment": "MCP tools that run without confirmation: ones I vouch for as read-only although their server doesn't set readOnlyHint, and clojure-mcp's tools (REPL eval, nREPL port listing, paren repair), which are no riskier than the bash and edit tools that aren't gated either. Exact names, or a prefix ending in *. Keep this short; anything listed runs without confirmation, including headless.",
   "tools": [
-    "mcp__fantastical__get_*",
-    "mcp__fantastical__search_events"
+    "mcp__fantastical__queryCalendars",
+    "mcp__fantastical__queryCalendarSets",
+    "mcp__fantastical__queryCalendarItems",
+    "mcp__fantastical__findAvailableTimes",
+    "mcp__clojure_mcp__*"
   ]
 }

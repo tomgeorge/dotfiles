@@ -105,5 +105,12 @@ pi stores the tokens in `~/.pi/agent/mcp-auth.json`.
 `readonly.json` lists MCP tools you vouch for as read-only when their server
 doesn't mark them (exact names, or a prefix ending in `*`). They run without
 confirmation, including in print mode, which headless jobs like `pi/checkin`
-rely on. Fantastical's `get_*` and `search_events` tools are listed because
-the server sets no hints. Keep the list short: a wrong entry lets a write through.
+rely on. Fantastical's `queryCalendars`, `queryCalendarSets`,
+`queryCalendarItems`, and `findAvailableTimes` tools are listed because the
+server sets no hints. All of clojure-mcp's tools (`mcp__clojure_mcp__*`)
+are listed although `clojure_eval` and `paren_repair` can write.
+`clojure_eval` evaluates code in a local dev REPL and `paren_repair` rewrites a
+Clojure file's delimiters, which is no riskier than the ungated `bash` and
+`edit` tools. A prompt on every evaluation would make REPL-driven work
+unusable. The server is configured only in projects that use it (their
+`.pi/mcp.json`). Keep the list short: a wrong entry lets a write through.

@@ -24,8 +24,8 @@ test("non-MCP tools and read-only MCP tools pass without asking", async () => {
   const g = gate([{ name: "mcp__slack__search", annotations: { readOnlyHint: true } }]);
   assert.equal(await g.call("bash"), undefined);
   assert.equal(await g.call("mcp__slack__search"), undefined);
-  assert.equal(await g.call("mcp__fantastical__get_events"), undefined, "allowlisted prefix");
-  assert.equal(await g.call("mcp__fantastical__search_events"), undefined, "allowlisted name");
+  assert.equal(await g.call("mcp__fantastical__queryCalendarItems"), undefined, "allowlisted name");
+  assert.equal(await g.call("mcp__fantastical__findAvailableTimes"), undefined, "allowlisted name");
   assert.deepEqual(g.prompts, []);
 });
 
@@ -36,7 +36,7 @@ test("only readOnlyHint === true counts; missing, false, or truthy non-true hint
     { name: "mcp__a__z", annotations: {} },
     { name: "mcp__a__w" },
   ]);
-  for (const name of ["mcp__a__x", "mcp__a__y", "mcp__a__z", "mcp__a__w", "mcp__a__unknown", "mcp__fantastical__create_event"]) {
+  for (const name of ["mcp__a__x", "mcp__a__y", "mcp__a__z", "mcp__a__w", "mcp__a__unknown", "mcp__fantastical__createCalendarItem"]) {
     assert.deepEqual(await g.call(name), { block: true, reason: `User declined ${name}` });
   }
   assert.equal(g.prompts.length, 6);
@@ -55,6 +55,6 @@ test("without a UI, calls that need confirmation are blocked", async () => {
     block: true,
     reason: "mcp__slack__send may modify data and needs confirmation, but no UI is available",
   });
-  assert.equal(await g.call("mcp__fantastical__get_events", {}, false), undefined);
+  assert.equal(await g.call("mcp__fantastical__queryCalendarItems", {}, false), undefined);
   assert.deepEqual(g.prompts, []);
 });
