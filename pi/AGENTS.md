@@ -36,6 +36,7 @@ Tickets (Linear, GitHub issues) in a project should read as a short narrative of
 ## Shell
 - Use non-interactive commands; avoid anything that waits on a pager, editor, or watcher.
 - Use `rg` and `fd`.
+- coreutils on PATH are GNU (nix), not BSD: use `date -d '+7 days'`, `stat -c`, and `sed -i` without `''`.
 - Don't use `sudo` or modify files outside the project without asking.
 
 ## Research
