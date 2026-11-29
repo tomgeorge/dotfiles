@@ -3,8 +3,10 @@
 Asks before pi runs any MCP tool that its server doesn't mark read-only
 (`readOnlyHint`). The prompt shows the tool's one-line description and its
 arguments in a boxed key/value table that wraps to the terminal width, with
-nested objects flattened to dotted keys. Press y or Enter to allow, n or Esc to
-deny. RPC clients get Pi's plain Yes/No confirm with the same table as text.
+nested objects flattened to dotted keys. Below it, numbered Allow and Deny
+rows work like ask_user_question: Allow starts focused, up/down move, Enter
+picks the focused row, 1 or 2 picks directly, and Esc denies. While it waits,
+pi reports itself blocked (OSC 7501), so Rex marks the tab. RPC clients get Pi's plain Yes/No confirm with the same table as text.
 Calls from codemode scripts
 are gated too. Without a UI (print mode), those calls are blocked.
 
