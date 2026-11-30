@@ -262,6 +262,15 @@ setup_rex() {
 	log "rex: $(systemctl is-active rex.service)"
 }
 
+# Home configurations can bring systemd user units (hm.agents does, for
+# pr-babysitter); linger starts the user manager, and them, at boot without a
+# login. Linger lives in /var/lib/systemd/linger on the root disk, which a
+# rebuild loses, so set it on every boot.
+enable_linger() {
+	loginctl enable-linger "$PET_USER"
+	log "linger: $(loginctl show-user "$PET_USER" -p Linger --value)"
+}
+
 # OS Login answers only once the guest agent is up, which can be after this
 # script starts.
 wait_for_oslogin() {
@@ -283,6 +292,7 @@ main() {
 	[ -d "$(getent passwd "$PET_USER" | cut -d: -f6)" ] || mkhomedir_helper "$PET_USER"
 	setup_nix
 	setup_rex
+	enable_linger
 }
 
 main "$@"
