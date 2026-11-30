@@ -23,6 +23,9 @@ let
       env.HEY_NONINTERACTIVE = "1";
     };
     todoist.url = "https://ai.todoist.net/mcp";
+    # Fantastical's bundled helper. Servers that read its database directly
+    # are blocked by macOS's protection of other apps' group containers.
+    fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
   };
 in
 {
@@ -146,7 +149,6 @@ in
       { config, ... }:
       {
         pi.mcpServers = sharedMcpServers config // {
-          fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
           # Claude Desktop's Notes extension, which the weekly-review skill was
           # written against; it exists only while Claude Desktop has it installed.
           apple-notes = {
@@ -177,14 +179,6 @@ in
               clientId = "2308507492912.12258429359652";
               callbackUrl = "http://localhost:53682/callback";
             };
-          };
-          fantastical = {
-            command = "${config.home.profileDirectory}/bin/uvx";
-            args = [
-              "--from"
-              "git+https://github.com/tomgeorge/fantastical-mcp@fix/all-day-local-date"
-              "fantastical-mcp"
-            ];
           };
         };
       };
