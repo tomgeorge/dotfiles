@@ -1,12 +1,13 @@
 # Cloud workstations
 
-Two Chainguard cloud workstations (`cg work` nodes in the `chainguard-workstations`
+Three Chainguard cloud workstations (`cg work` nodes in the `chainguard-workstations`
 project) run Chainguard OS with a Nix-managed home:
 
 | Node | Kind | Size | Home config | Rex host on the Mac | For |
 | --- | --- | --- | --- | --- | --- |
 | `work-amd64` | pet | `standard` (8 vCPU, 32G) | `homeConfigurations.work-amd64` | `workstation` | general work, long-running agents |
 | `unblok` | custom node | `standard` | `homeConfigurations.unblok` | `unblok` | unblok only: git, gh, linear-cli, pi, Rex |
+| `agents` | custom node | `n2-standard-16` | `homeConfigurations.agents` | `agents` | always-on agents: pr-babysitter, Rex |
 
 Both live 120 days. A node's root disk is rebuilt on every start; only `/home`
 survives.
@@ -27,6 +28,10 @@ instance's `startup-script` metadata. It rebuilds what the root disk loses:
    so Rex doesn't depend on a login session. `rex-tailscale-serve.service`
    publishes it at `https://<instance>.tailbbeaa.ts.net`, retrying until
    Tailscale is logged in.
+5. It turns on linger for the user, so systemd user units from the home
+   configuration start at boot. On `agents`, those are pr-babysitter's
+   daemon and its Rex notices block, linked from its clone in
+   `~/git/sandbox-of-power`.
 
 Read its log with `sudo journalctl -u google-startup-scripts -b`.
 
@@ -41,6 +46,8 @@ for every command below.
 cg work stop work-amd64 && cg work start work-amd64
 cg work stop unblok && cg work cstart unblok --size=standard --lifetime=0 \
   --home=attach:thomas-george-cgw-unblok-home --script ~/git/dotfiles/workstation/pet-startup.sh
+cg work stop agents && cg work cstart agents -t n2-standard-16 --lifetime=0 \
+  --home=attach:thomas-george-cgw-agents-home --script ~/git/dotfiles/workstation/pet-startup.sh
 ```
 
 The pet's size, lifetime, and script come from `[pets]` in

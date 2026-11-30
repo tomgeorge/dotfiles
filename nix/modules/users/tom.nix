@@ -40,6 +40,13 @@ in
       userFullName = "Tom George";
       userEmail = "thomas.george@chainguard.dev";
     })
+    # No gpgKeyId either: nothing signs on the agents box yet.
+    (factory.user {
+      name = "tom-agents";
+      username = "thomas_george_chainguard_dev";
+      userFullName = "Tom George";
+      userEmail = "thomas.george@chainguard.dev";
+    })
     {
       homeManager.tom.imports = [
         hm.default
@@ -68,6 +75,11 @@ in
         hm.pi
         hm.rex
         hm.unblok
+      ];
+      homeManager.tom-agents.imports = [
+        hm.base
+        hm.rex
+        hm.agents
       ];
     }
   ];
