@@ -56,6 +56,9 @@
             link "deploy/pr-babysitter.service";
           "systemd/user/default.target.wants/pr-babysitter-notices.service".source =
             link "deploy/pr-babysitter-notices.service";
+          "systemd/user/pr-babysitter-web.service".source = link "deploy/pr-babysitter-web.service";
+          "systemd/user/default.target.wants/pr-babysitter-web.service".source =
+            link "deploy/pr-babysitter-web.service";
         };
 
         # Pick up changed units on `home-manager switch`. Starting them is left to
