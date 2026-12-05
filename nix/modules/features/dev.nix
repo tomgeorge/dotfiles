@@ -84,6 +84,18 @@
         programs.claude-code = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
           enable = true;
           package = llm.claude-code;
+          # Merge into settings.json rather than own it: Claude Code writes
+          # /model, /plugin, and other changes back to the file.
+          mutableSettings = true;
+          # Pinned local marketplaces. Claude Code copies an enabled plugin into
+          # its cache, so after bumping a rev run `claude plugin update <name>`.
+          marketplaces.ponytail = pkgs.fetchFromGitHub {
+            owner = "DietrichGebert";
+            repo = "ponytail";
+            tag = "v5.3.3";
+            hash = "sha256-CY0EifTY0UVc6/FPGVJjEfYEf/8QLsINQmoYYKZYh98=";
+          };
+          settings.enabledPlugins."ponytail@ponytail" = true;
         };
 
         home.packages = with pkgs; [
