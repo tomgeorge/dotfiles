@@ -59,6 +59,8 @@ in
           # Fork until maxpaulus43/pi-rex-btw#3 merges: upstream /btw passes a block ID as the Rex session.
           "git:github.com/tomgeorge/pi-rex-btw@f68ff18b1b1d85051e3fa30bac3d57e964703153"
           "git:github.com/maxpaulus43/pi-rex-shell@197d6d474b24e2488737bea4d7bb9490afa86486"
+          # Web tools for scouts (and main sessions); search works keyless through Exa MCP.
+          "npm:pi-web-access@0.48.0"
           # Ruleset for writing the least code that works; Claude Code gets it in dev.nix.
           "npm:@dietrichgebert/ponytail@5.3.3"
         ];
@@ -129,6 +131,8 @@ in
               ".pi/agent/agents".source = live "pi/agents";
               ".pi/agent/retro".source = live "pi/retro";
               ".pi/agent/leader.json".source = live "pi/leader.json";
+              # Live, not a store copy: pi-web-access's curator writes its provider choice back here.
+              ".pi/agent/web-search.json".source = live "pi/web-search.json";
 
               # Skills. pi reads ~/.agents/skills itself and ~/.claude/skills
               # through `settings.skills`; Claude Code reads ~/.claude/skills too.
