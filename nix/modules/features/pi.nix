@@ -59,6 +59,8 @@ in
           # Fork until maxpaulus43/pi-rex-btw#3 merges: upstream /btw passes a block ID as the Rex session.
           "git:github.com/tomgeorge/pi-rex-btw@f68ff18b1b1d85051e3fa30bac3d57e964703153"
           "git:github.com/maxpaulus43/pi-rex-shell@197d6d474b24e2488737bea4d7bb9490afa86486"
+          # Ruleset for writing the least code that works; Claude Code gets it in dev.nix.
+          "npm:@dietrichgebert/ponytail@5.3.3"
         ];
 
         settings = {
