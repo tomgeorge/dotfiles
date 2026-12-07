@@ -28,7 +28,8 @@ Tool names below are the Claude connectors'. Other clients name the tools and th
 - Mail bodies: `hey_threads` `get_topic_entries {topicId}` gives entry ids, then `get_message {messageId}`. Its `content` is Trix HTML with the real HTML entity-encoded inside: decode `&quot; &lt; &gt; &amp;` twice, then strip tags.
 - `get_clearances` lists senders only with `params: {include_clearances: true}`.
 - Apple Notes: `get_note_content({note_name})` and `add_note({name, content})`. Neither takes an id.
-- A HEY box row has an `id` (the box item, for seen, unseen and move) and a `topic_id` (the thread, for reading). A `kind: "bundle"` row groups one sender's unseen threads and has no `topic_id`.
+- A HEY box row has an `id` (the box item, for seen, unseen and move), `name` (the subject), `alternative_sender_name` or `creator.name` and `creator.email_address` (the sender), and `app_url` `https://app.hey.com/topics/<thread id>`: the thread ID, for reading and collections, is only there. A `kind: "bundle"` row groups one sender's unseen threads. `get_topic_entries` returns a bare array of entries; each entry's `id` is the message ID for `get_message`.
+- `reschedule_tasks` only moves tasks that already have a date. On an undated task it reports `Rescheduled 0 tasks` with no failure. To date an undated task, use `update_tasks` with `dueString` (and no `projectId`, `sectionId` or `parentId`).
 - "Clearance" means a Screener decision. `get_clearances` is the pending queue; `update_clearance` screens one sender in or out.
 - Confirm these every time, on their own and never in a batch: `punt_clearances` (clears the **whole** Screener), `bulk_update_clearances` (screens senders **out** only, so approving several senders means several `update_clearance` calls), and `mark_box_seen` (marks a whole box seen).
 - Marking single threads seen: `hey seen <box-item-id>...` in a shell, or `hey_seen` in pi. Claude Desktop has no per-thread action; say so, and don't fall back to `mark_box_seen`.
@@ -66,7 +67,7 @@ Pull the raw material and report only counts.
 1. Calendar, look-back and look-ahead windows.
 2. Todoist: completed in the look-back window (`find-completed-tasks`); scheduled for the next 7 days including overdue (`find-tasks-by-date`, `startDate: "today"`, `daysCount: 7`, `overdueOption: "include-overdue"`); tasks due or with a deadline in the next 14 days; and the Inbox.
 3. Apple Notes: `list_notes`, titles only. Note the ones that look like loose captures (short, casual, recent).
-4. HEY: `hey_boxes` `get_imbox`, keeping `{id, topic_id, subject, sender, date, seen}` and no bodies; and `hey_contacts` `get_clearances` for the Screener.
+4. HEY: `hey_boxes` `get_imbox`, keeping `{id, thread id from app_url, name, sender, active_at, seen}` and no bodies; and `hey_contacts` `get_clearances` for the Screener.
 
 Report: "Last week: N events, M tasks done. Next 7 days: N events, K tasks (J with deadlines). Inbox: P. Notes worth a look: Q. HEY: R Imbox threads, S in the Screener."
 

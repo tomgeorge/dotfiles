@@ -92,6 +92,8 @@
           llm.claude-code
           llm.codex
           coreutils
+          # GNU sed: agents write `sed -i` GNU-style, and macOS's /usr/bin/sed is BSD.
+          gnused
           cue
           curl
           fd
