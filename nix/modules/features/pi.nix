@@ -23,6 +23,9 @@ let
       env.HEY_NONINTERACTIVE = "1";
     };
     todoist.url = "https://ai.todoist.net/mcp";
+    # Fantastical's bundled helper. Servers that read its database directly
+    # are blocked by macOS's protection of other apps' group containers.
+    fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
   };
 in
 {
@@ -58,6 +61,10 @@ in
           # Fork until maxpaulus43/pi-rex-btw#3 merges: upstream /btw passes a block ID as the Rex session.
           "git:github.com/tomgeorge/pi-rex-btw@f68ff18b1b1d85051e3fa30bac3d57e964703153"
           "git:github.com/maxpaulus43/pi-rex-shell@197d6d474b24e2488737bea4d7bb9490afa86486"
+          # Web tools for scouts (and main sessions); search works keyless through Exa MCP.
+          "npm:pi-web-access@0.48.0"
+          # Ruleset for writing the least code that works; Claude Code gets it in dev.nix.
+          "npm:@dietrichgebert/ponytail@5.3.3"
         ];
 
         settings = {
@@ -126,6 +133,8 @@ in
               ".pi/agent/agents".source = live "pi/agents";
               ".pi/agent/retro".source = live "pi/retro";
               ".pi/agent/leader.json".source = live "pi/leader.json";
+              # Live, not a store copy: pi-web-access's curator writes its provider choice back here.
+              ".pi/agent/web-search.json".source = live "pi/web-search.json";
 
               # Skills. pi reads ~/.agents/skills itself and ~/.claude/skills
               # through `settings.skills`; Claude Code reads ~/.claude/skills too.
@@ -148,7 +157,6 @@ in
       { config, ... }:
       {
         pi.mcpServers = sharedMcpServers config // {
-          fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
           # Claude Desktop's Notes extension, which the weekly-review skill was
           # written against; it exists only while Claude Desktop has it installed.
           apple-notes = {
@@ -179,14 +187,6 @@ in
               clientId = "2308507492912.12258429359652";
               callbackUrl = "http://localhost:53682/callback";
             };
-          };
-          fantastical = {
-            command = "${config.home.profileDirectory}/bin/uvx";
-            args = [
-              "--from"
-              "git+https://github.com/tomgeorge/fantastical-mcp@fix/all-day-local-date"
-              "fantastical-mcp"
-            ];
           };
         };
       };

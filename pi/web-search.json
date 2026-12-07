@@ -1,0 +1,7 @@
+{
+  "braveApiKey": "!/usr/bin/security find-generic-password -s brave-search-api-key -w",
+  "searchRouting": {
+    "providers": ["brave", "exa"],
+    "fallbackOn": ["transient", "quota", "network", "invalid-response"]
+  }
+}

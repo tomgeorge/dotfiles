@@ -262,6 +262,39 @@ setup_rex() {
 	log "rex: $(systemctl is-active rex.service)"
 }
 
+# On the agents node, pr-babysitter's agents run their tools as a separate
+# user with no credentials, inside bubblewrap (see deploy/agent-sandbox.sh in
+# sandbox-of-power/tom.george/pr-babysitter). /etc is rebuilt with the root
+# disk, so the user and the sudoers rule that lets the daemon (running as the
+# pet user) start the sandbox as it are recreated on every boot; its home on
+# /home survives.
+readonly AGENT_USER=babysitter-agent
+readonly AGENT_UID=60100
+
+setup_babysitter_agent() {
+	local home=/home/$AGENT_USER
+	getent group "$AGENT_USER" >/dev/null || groupadd --system --gid "$AGENT_UID" "$AGENT_USER"
+	getent passwd "$AGENT_USER" >/dev/null ||
+		useradd --system --uid "$AGENT_UID" --gid "$AGENT_UID" --home-dir "$home" --no-create-home \
+			--shell /sbin/nologin --comment "pr-babysitter agent tools" "$AGENT_USER"
+	install -d -m 0700 -o "$AGENT_USER" -g "$AGENT_USER" "$home"
+	install -m 0440 /dev/stdin /etc/sudoers.d/pr-babysitter <<-EOF
+		# pr-babysitter's daemon starts its agents' sandbox as $AGENT_USER.
+		$PET_USER ALL=($AGENT_USER) NOPASSWD: ALL
+	EOF
+	visudo -cqf /etc/sudoers.d/pr-babysitter
+	log "babysitter agent user: $(id "$AGENT_USER")"
+}
+
+# Home configurations can bring systemd user units (hm.agents does, for
+# pr-babysitter); linger starts the user manager, and them, at boot without a
+# login. Linger lives in /var/lib/systemd/linger on the root disk, which a
+# rebuild loses, so set it on every boot.
+enable_linger() {
+	loginctl enable-linger "$PET_USER"
+	log "linger: $(loginctl show-user "$PET_USER" -p Linger --value)"
+}
+
 # OS Login answers only once the guest agent is up, which can be after this
 # script starts.
 wait_for_oslogin() {
@@ -283,6 +316,8 @@ main() {
 	[ -d "$(getent passwd "$PET_USER" | cut -d: -f6)" ] || mkhomedir_helper "$PET_USER"
 	setup_nix
 	setup_rex
+	enable_linger
+	if [ "$(node_name)" = agents ]; then setup_babysitter_agent; fi
 }
 
 main "$@"
