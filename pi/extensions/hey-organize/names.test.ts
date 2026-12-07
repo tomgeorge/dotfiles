@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findNames, findNamesInText, NO_NAMES, withNames } from "./names.ts";
+import { findNames, findNamesInResult, findNamesInText, NO_NAMES, withNames } from "./names.ts";
 
 // Trimmed from real `hey_boxes get_imbox` and `hey label list` output.
 const imbox = {
@@ -62,4 +62,30 @@ test("withNames indexes postings and threads, and later finds win", () => {
   assert.equal(names.postings.get(7)?.subject, "Lunch moved");
   assert.equal(names.labels.get(393667), "Shopping");
   assert.equal(NO_NAMES.postings.size, 0, "withNames doesn't mutate its input");
+});
+
+test("findNamesInResult reads the full CallToolResult when Pi has truncated the model's copy", () => {
+  // A real Imbox page runs ~90KB; Pi keeps only the start and end of text over 20KB.
+  const summary = "x".repeat(1000);
+  const postings = Array.from({ length: 100 }, (_, i) => ({
+    id: 1000 + i,
+    kind: "topic",
+    name: `Subject ${i}`,
+    summary,
+    creator: { name: `Sender ${i}`, email_address: `s${i}@example.com` },
+    app_url: `https://app.hey.com/topics/${5000 + i}`,
+  }));
+  const text = JSON.stringify({ results: { id: 1, kind: "imbox", name: "Imbox", app_url: "https://app.hey.com/imbox", postings } });
+  const truncated = `${text.slice(0, 10_000)}\n\n[... truncated ...]\n\n${text.slice(-10_000)}`;
+  assert.deepEqual(findNamesInText(truncated), [], "the truncated copy isn't JSON");
+
+  const found = findNamesInResult({ content: [{ type: "text", text }] });
+  assert.equal(found.length, 100);
+  assert.deepEqual(found[50], { kind: "email", postingId: 1050, threadId: 5050, email: { subject: "Subject 50", sender: "Sender 50" } });
+});
+
+test("findNamesInResult ignores results of unexpected shape", () => {
+  for (const value of [undefined, null, "text", {}, { content: "x" }, { content: [null, 1, { type: "image" }] }]) {
+    assert.deepEqual(findNamesInResult(value), []);
+  }
 });
