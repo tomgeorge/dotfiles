@@ -31,6 +31,21 @@ export function findNames(value: unknown): Found[] {
   return self ? [self, ...nested] : nested;
 }
 
+/**
+ * Names in a HEY MCP tool result. Pi passes MCP tools' whole CallToolResult as
+ * `structuredContent`; read its text blocks, not the event's `content`, which
+ * Pi cuts in the middle past 20KB, breaking the JSON of a box listing.
+ */
+export function findNamesInResult(structuredContent: unknown): Found[] {
+  if (typeof structuredContent !== "object" || structuredContent === null) return [];
+  const { content } = structuredContent as Record<string, unknown>;
+  if (!Array.isArray(content)) return [];
+  return content.flatMap((block) => {
+    const text = typeof block === "object" && block !== null ? (block as Record<string, unknown>).text : undefined;
+    return typeof text === "string" ? findNamesInText(text) : [];
+  });
+}
+
 /** findNames over a tool result's text, which holds HEY's JSON when it holds anything useful. */
 export function findNamesInText(text: string): Found[] {
   try {

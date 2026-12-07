@@ -53,6 +53,6 @@ Running these tools on their own code, `.agent/plans/dogfood-agent-tools.md` fou
 - Instructions: `pi/AGENTS.md`. Every line should trace back to an observed failure.
 - Prompts: `pi/prompts/`: `review-loop`, `rex-crew`, `execplan`, `retro`, `checkin`.
 - Agent definitions for pi-rex-agents: `pi/agents/`: `scout`, `reviewer`, `crew-worker`.
-- Extensions: `pi/extensions/`: `subagent`, `crew`, `goal`, `advisor`, `handoff`, `watch`, `mcp-confirm`, `hey-organize`, `vi-mode`. Shared test helpers (a fake `ExtensionAPI` and the mutation gate) are in `pi/extensions/test-support/`.
+- Extensions: `pi/extensions/`: `subagent`, `crew`, `goal`, `advisor`, `handoff`, `watch`, `mcp-confirm`, `hey-organize`, `vi-mode`. Shared test helpers (a fake `ExtensionAPI` and the mutation gate) are in `pi/extensions/test-support/`. A `tool_result` handler that parses MCP output must read `event.structuredContent.content` (the full `CallToolResult`); Pi cuts `event.content` in the middle past 20KB.
 - Session mining: `pi/retro/collect.ts`. Digests are written to `~/.local/state/pi-retro/`.
 - Check-in: `pi/checkin/run.sh`, scheduled by `nix/modules/features/pi-checkin.nix`. State and results are in `~/.local/state/pi-checkin/`.

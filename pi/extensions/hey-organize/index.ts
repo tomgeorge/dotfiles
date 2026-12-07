@@ -2,7 +2,7 @@ import { StringEnum } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { BOXES, type Box, BUBBLE_WHEN, buildArgs, MAX_IDS, type Op, runHey, summarize } from "./hey.ts";
-import { findNames, findNamesInText, NO_NAMES, type Names, withNames } from "./names.ts";
+import { findNames, findNamesInResult, NO_NAMES, type Names, withNames } from "./names.ts";
 
 // The hey MCP server can't label or collect, and its write domains also send
 // and trash mail. These tools expose only the organizing subcommands of the
@@ -30,7 +30,7 @@ export default function (pi: ExtensionAPI) {
   let names: Names = NO_NAMES;
   pi.on("tool_result", (event) => {
     if (!event.toolName.startsWith("mcp__hey__") || event.isError) return;
-    const found = event.content.flatMap((c) => (c.type === "text" ? findNamesInText(c.text) : []));
+    const found = findNamesInResult(event.structuredContent);
     if (found.length > 0) names = withNames(names, found);
   });
 

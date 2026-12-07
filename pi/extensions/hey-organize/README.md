@@ -22,7 +22,8 @@ shell, so the model can't reach anything else in the CLI.
 Each write asks for confirmation once per call; the tools take up to 100 IDs
 so a batch is one prompt. The prompt lists each email by subject and sender,
 and labels and collections by name. Those names come from what HEY returned
-earlier in the session: `mcp__hey__*` box, thread, and search results, and
+earlier in the session: `mcp__hey__*` box, thread, and search results (read in full, not the copy Pi
+trims to 20KB for the model), and
 `hey_list_labels`/`hey_list_collections`. An ID HEY hasn't listed yet shows as
 `#<id>`. Without a UI (print mode), writes
 are refused. Creating or deleting labels and collections isn't exposed.
