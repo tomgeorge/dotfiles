@@ -50,6 +50,8 @@ in
           "npm:pi-google-workspace@1.0.1"
           # ask_user_question: lets the agent stop and ask with options instead of guessing.
           "npm:@juicesharp/rpiv-ask-user-question@2.16.0"
+          # Local push-to-talk dictation into the prompt (Ctrl+Space or /voice).
+          "npm:@earendil-works/pi-voice@0.2.0"
           "git:github.com/samber/cc-skills-golang@bb1d43d98a3f8ab639a0042f90d0ec524e39a477"
           # Rex-backed agents, side chats, and shell jobs. They need pi running inside Rex.
           "git:github.com/maxpaulus43/pi-rex-agents@ab7e5d71f002d34ff4dc331a20df5e6d65317d84"
