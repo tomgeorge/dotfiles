@@ -17,6 +17,13 @@ and parent IDs shown as names. Names come from Todoist's earlier results in the
 session (`find_tasks` and the like), not from the model's arguments; an ID
 Todoist hasn't returned yet shows as `#<id>`.
 
+YNAB writes show plan, account, payee, and category IDs as names, and
+transaction IDs as `date · payee · amount · account · category`, learned the
+same way from YNAB's earlier results (`ynab_list_categories`,
+`ynab_get_transactions`, `ynab_suggest_categories`, and the like). Bulk approvals
+and category suggestions get one row per transaction; suggestions leave out the
+content fingerprint, which guards the write but isn't written.
+
 The hints are the server's claim, not verified. A tool without them counts as
 a write.
 

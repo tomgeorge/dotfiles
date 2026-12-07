@@ -17,8 +17,11 @@ function gate(tools: Tool[], answer = false) {
   const ui = { confirm: async (title: string, body: string) => (prompts.push([title, body]), answer) };
   const call = (toolName: string, input: Record<string, unknown> = {}, hasUI = true) =>
     handlers.get("tool_call")!({ type: "tool_call", toolCallId: "c1", toolName, input }, { hasUI, ui });
-  const result = (toolName: string, structuredContent: unknown) =>
-    handlers.get("tool_result")!({ type: "tool_result", toolName, input: {}, content: [], structuredContent, isError: false }, {});
+  const result = (toolName: string, structuredContent: unknown, text?: string) =>
+    handlers.get("tool_result")!(
+      { type: "tool_result", toolName, input: {}, content: text === undefined ? [] : [{ type: "text", text }], structuredContent, isError: false },
+      {},
+    );
   return { call, result, prompts };
 }
 
@@ -68,4 +71,13 @@ test("Todoist prompts name tasks that an earlier Todoist result returned", async
   await g.call("mcp__todoist__complete_tasks", { ids: ["t1", "t2"] });
   assert.match(g.prompts[0]?.[1] ?? "", /│ complete │ Buy milk +│/);
   assert.match(g.prompts[0]?.[1] ?? "", /│ complete │ #t2 \(name unknown/);
+});
+
+test("YNAB prompts name categories from an earlier YNAB result, even one too big for the model's copy", async () => {
+  const g = gate([]);
+  const categories = JSON.stringify({ category_groups: [{ id: "g1", name: "Food", categories: [{ id: "c1", name: "Groceries" }] }] });
+  // Pi cuts the middle out of long MCP text in `content`; `structuredContent` keeps the whole CallToolResult.
+  await g.result("mcp__ynab__ynab_list_categories", { content: [{ type: "text", text: categories }] }, `${categories.slice(0, 20)}…[truncated]`);
+  await g.call("mcp__ynab__ynab_update_category_budget", { month: "2026-11-01", categoryId: "c1", budgeted: 500 });
+  assert.match(g.prompts[0]?.[1] ?? "", /│ category +│ Groceries +│/);
 });
