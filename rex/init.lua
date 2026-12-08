@@ -10,3 +10,7 @@ rex.set("resume.trust", {
     flags = { ["-S"] = { "drop", values = 1 } },
   },
 })
+
+-- Minimize the focused floating window (formerly unblok_hide, whose only working
+-- part was this fallback).
+rex.bind("alt+cmd+j", "pane.minimize_floating")
