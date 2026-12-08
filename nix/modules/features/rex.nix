@@ -32,6 +32,11 @@
       in
       {
         programs.rex.config = ../../../rex/init.lua;
+        # ssh logins here get no logind session, so without this the CLI (and
+        # systemctl --user) can't find the user manager's runtime dir.
+        home.sessionVariablesExtra = ''
+          export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+        '';
         services.rex = {
           enable = true;
           # Rex's own tailnet node, for the Mac and phone apps. First start
