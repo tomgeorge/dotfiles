@@ -69,7 +69,8 @@ in
         hm.headless
         hm.devWork
         hm.rex
-        hm.rexSystemUnit
+        hm.rexServer
+        { services.rex.tailscale.hostname = "thomas-george-cgw-work-amd64-rex"; }
       ];
       homeManager.tom-unblok.imports = [
         hm.base

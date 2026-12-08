@@ -18,8 +18,6 @@ readonly NIXBLD_GID=30000
 readonly NIXBLD_FIRST_UID=30001
 readonly NIXBLD_COUNT=32
 readonly NIX_PROFILE=/nix/var/nix/profiles/default
-# Where the system unit's sockets live. hm.rexSystemUnit points the CLI here too.
-readonly REX_RUNTIME_DIR=/run/rex
 # Used only when the home disk has no clone of the dotfiles yet.
 readonly DOTFILES_FLAKE='github:tomgeorge/dotfiles?dir=nix'
 
@@ -178,90 +176,8 @@ setup_home_manager() {
 	as_user "out=\$(nix build --no-link --print-out-paths '$flake#homeConfigurations.$node.activationPackage'); HOME_MANAGER_BACKUP_EXT=backup \$out/activate"
 }
 
-# A home configuration with hm.rexServer runs Rex as a user service, which
-# linger starts at boot; a second server on the same state directory would
-# fight it. The link into the store tells home-manager's unit from older
-# hand-made ones.
-home_runs_rex() {
-	local unit
-	unit="$(getent passwd "$PET_USER" | cut -d: -f6)/.config/systemd/user/rex.service"
-	[[ $(readlink -f "$unit") == /nix/store/* ]]
-}
-
-write_rex_units() {
-	local home
-	home=$(getent passwd "$PET_USER" | cut -d: -f6)
-	# Type, Delegate and friends follow the stock user unit that rex server
-	# install writes.
-	cat >/etc/systemd/system/rex.service <<-EOF
-		[Unit]
-		Description=Rex server for $PET_USER
-		RequiresMountsFor=/nix /home
-		After=network-online.target nix-daemon.socket
-		Wants=network-online.target
-
-		[Service]
-		Type=notify
-		NotifyAccess=main
-		User=$PET_USER
-		WorkingDirectory=$home
-		Environment=HOME=$home
-		# Programs the server runs itself, such as rex.exec in init.lua, get this
-		# PATH rather than a login shell's.
-		Environment=PATH=$home/.local/bin:$home/.nix-profile/bin:$NIX_PROFILE/bin:/usr/local/bin:/usr/bin:/bin
-		Environment=REX_RUNTIME_DIR=$REX_RUNTIME_DIR
-		Environment=REX_AUTOSTART=0
-		Environment=REX_CGROUP_DELEGATED=1
-		RuntimeDirectory=rex
-		RuntimeDirectoryPreserve=yes
-		ExecStart=$home/.nix-profile/bin/rex server run --log-format text --state-dir $home/.local/state/rex --extra-listen tailnet-serve://$REX_RUNTIME_DIR/serve.sock
-		Restart=on-failure
-		RestartSec=5s
-		KillMode=mixed
-		Delegate=yes
-		DelegateSubgroup=server
-
-		[Install]
-		WantedBy=multi-user.target
-	EOF
-
-	# tailscaled keeps the serve config, but a new VM name means new tailscaled
-	# state, and on first boot the Okta sign-in finishes after this script ends.
-	# So keep trying until it takes.
-	cat >/etc/systemd/system/rex-tailscale-serve.service <<-EOF
-		[Unit]
-		Description=Serve Rex on this node's tailnet HTTPS name
-		After=tailscaled.service rex.service
-		Wants=tailscaled.service rex.service
-
-		[Service]
-		Type=oneshot
-		RemainAfterExit=yes
-		TimeoutStartSec=infinity
-		ExecStart=/bin/sh -c 'until tailscale serve --bg --https=443 unix:$REX_RUNTIME_DIR/serve.sock; do sleep 30; done'
-
-		[Install]
-		WantedBy=multi-user.target
-	EOF
-}
-
-setup_rex() {
-	setup_home_manager
-	if home_runs_rex; then
-		log "rex: runs as the home-manager user service"
-		return 0
-	fi
-	write_rex_units
-	systemctl daemon-reload
-	systemctl enable rex.service rex-tailscale-serve.service
-	systemctl restart rex.service
-	# --no-block: on first boot this waits for the Tailscale sign-in.
-	systemctl start --no-block rex-tailscale-serve.service
-	log "rex: $(systemctl is-active rex.service)"
-}
-
-# Home configurations can bring systemd user units; linger starts the user manager, and them, at boot without a
-# login. Linger lives in /var/lib/systemd/linger on the root disk, which a
+# Home configurations bring systemd user units, Rex's server among them (hm.rexServer); linger starts the user
+# manager, and them, at boot without a login. Linger lives in /var/lib/systemd/linger on the root disk, which a
 # rebuild loses, so set it on every boot.
 enable_linger() {
 	loginctl enable-linger "$PET_USER"
@@ -288,7 +204,7 @@ main() {
 	# A new home disk has no home directory until the first login makes one.
 	[ -d "$(getent passwd "$PET_USER" | cut -d: -f6)" ] || mkhomedir_helper "$PET_USER"
 	setup_nix
-	setup_rex
+	setup_home_manager
 	enable_linger
 }
 
