@@ -7,7 +7,7 @@ project) run Chainguard OS with a Nix-managed home:
 | --- | --- | --- | --- | --- | --- |
 | `work-amd64` | pet | `standard` (8 vCPU, 32G) | `homeConfigurations.work-amd64` | `workstation` | general work, long-running agents |
 | `unblok` | custom node | `standard` | `homeConfigurations.unblok` | `unblok` | unblok only: git, gh, linear-cli, pi, Rex |
-| `agents` | custom node | `n2-standard-16` | `homeConfigurations.agents` | `agents` | always-on agents: pr-babysitter, Rex |
+| `agents` | custom node | `n2-standard-16` | `homeConfigurations.agents` | `agents` | always-on agents: gremlin-lab, pi, Claude Code, Rex |
 
 Both live 120 days. A node's root disk is rebuilt on every start; only `/home`
 survives.
@@ -29,9 +29,7 @@ instance's `startup-script` metadata. It rebuilds what the root disk loses:
    publishes it at `https://<instance>.tailbbeaa.ts.net`, retrying until
    Tailscale is logged in.
 5. It turns on linger for the user, so systemd user units from the home
-   configuration start at boot. On `agents`, those are pr-babysitter's
-   daemon and its Rex notices block, linked from its clone in
-   `~/git/sandbox-of-power`.
+   configuration start at boot.
 
 Read its log with `sudo journalctl -u google-startup-scripts -b`.
 

@@ -42,7 +42,16 @@
               "/usr/bin"
               "/bin"
             ];
-            StartCalendarInterval = lib.concatMap (t: map (d: t // { Weekday = d; }) [ 1 2 3 4 5 ]) times;
+            StartCalendarInterval = lib.concatMap (
+              t:
+              map (d: t // { Weekday = d; }) [
+                1
+                2
+                3
+                4
+                5
+              ]
+            ) times;
             StandardOutPath = logFile;
             StandardErrorPath = logFile;
           };
