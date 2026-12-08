@@ -64,7 +64,6 @@ in
         hm.default
         hm.devWork
         hm.piWork
-        hm.babysitterClient
       ];
       homeManager.tom-workstation.imports = [
         hm.headless
@@ -84,6 +83,8 @@ in
         hm.pi
         hm.piWork
         hm.claudeCode
+        # agents has the dotfiles checkout the live links point into.
+        { pi.liveLinks = true; }
       ];
     }
   ];

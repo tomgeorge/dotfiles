@@ -107,6 +107,11 @@ in
           default = { };
           description = "MCP servers for ~/.pi/agent/mcp.json. The file is left alone when empty.";
         };
+        options.pi.liveLinks = lib.mkOption {
+          type = lib.types.bool;
+          default = pkgs.stdenv.hostPlatform.isDarwin;
+          description = "Link pi's resources and skills from ~/git/dotfiles. Needs that checkout.";
+        };
 
         config = lib.mkMerge [
           {
@@ -124,8 +129,7 @@ in
             };
           })
 
-          # The live links need the dotfiles checkout, which only the Macs have.
-          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+          (lib.mkIf config.pi.liveLinks {
             home.file = {
               ".pi/agent/AGENTS.md".source = live "pi/AGENTS.md";
               ".pi/agent/prompts".source = live "pi/prompts";
