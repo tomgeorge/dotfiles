@@ -16,6 +16,11 @@
 
       nixpkgs.config.allowUnfree = true;
 
+      # No GPG key on meerkat, so don't sign commits.
+      home-manager.users.tgeorge.programs.git.settings.commit.gpgsign = pkgs.lib.mkForce false;
+      # meerkat has the dotfiles checkout, so link pi's AGENTS.md, skills and extensions from it.
+      home-manager.users.tgeorge.pi.liveLinks = true;
+
       boot.loader.systemd-boot.enable = true;
       boot.loader.efi.canTouchEfiVariables = true;
 
