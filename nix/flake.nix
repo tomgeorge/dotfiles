@@ -11,6 +11,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # shortcut: babashka (graalvm native-image) fails against glibc 2.44's static libs
+    # in newer nixpkgs; drop this and its use in langs.nix once babashka builds again.
+    nixpkgs-babashka.url = "github:NixOS/nixpkgs/93a9ed0a866099a230ed5146a5bb7d16fd5c9b14";
     # Agent CLIs (claude-code, codex) and hunk, updated a few times a day.
     # No nixpkgs follows: their binary cache only hits on their own nixpkgs.
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -54,6 +57,11 @@
     };
     noctalia = {
       url = "github:noctalia-dev/noctalia-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Rex's own flake on its snapshot channel; `nix flake update rex` moves to the newest build.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # No nixpkgs.follows: hey's go.mod needs a newer go than our nixpkgs pin has.
