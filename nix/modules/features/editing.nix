@@ -1,9 +1,10 @@
 {
   flake.modules = {
     homeManager.editing =
-      { pkgs, ... }:
+      { pkgs, lib, ... }:
       {
-        home.packages = with pkgs; [
+        # nvim-treesitter compiles parsers with cc; macOS gets it from Xcode.
+        home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.gcc ] ++ (with pkgs; [
           bash-language-server
           clj-kondo
           clojure-lsp
@@ -20,7 +21,7 @@
           tailwindcss-language-server
           tree-sitter
           typescript-language-server
-        ];
+        ]);
       };
   };
 }
