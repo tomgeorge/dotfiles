@@ -1,6 +1,14 @@
 {
   description = "tgeorge's unified nix config";
 
+  # Read before anything builds, so a fresh host gets the llm-agents cache on
+  # its first switch: `sudo nixos-rebuild switch --accept-flake-config`.
+  # Afterwards nix.conf carries it (features/llm-agents.nix).
+  nixConfig = {
+    extra-substituters = [ "https://cache.numtide.com" ];
+    extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     # Agent CLIs (claude-code, codex) and hunk, updated a few times a day.

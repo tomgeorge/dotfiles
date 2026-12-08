@@ -51,7 +51,7 @@
           enable = true;
         };
 
-        programs.noctalia-shell = {
+        programs.noctalia = {
           enable = true;
         };
         programs.vicinae.enable = true;
