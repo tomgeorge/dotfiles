@@ -24,12 +24,23 @@ instance's `startup-script` metadata. It rebuilds what the root disk loses:
 3. On a fresh home disk, it activates the home-manager configuration named
    after the node (`<account>-cgw-<node>` → `#<node>`), from
    `~/git/dotfiles/nix` when that clone exists, or else from GitHub.
-4. It runs Rex as the system service `rex.service`, with sockets in `/run/rex`,
-   so Rex doesn't depend on a login session. `rex-tailscale-serve.service`
-   publishes it at `https://<instance>.tailbbeaa.ts.net`, retrying until
-   Tailscale is logged in.
+4. If the home configuration includes `hm.rexServer` (unblok), it leaves Rex
+   to that home-manager user service, which joins the tailnet itself as
+   `<instance>-rex`. Otherwise it runs Rex as the system service
+   `rex.service`, with sockets in `/run/rex`, and
+   `rex-tailscale-serve.service` publishes it at
+   `https://<instance>.tailbbeaa.ts.net`, retrying until Tailscale is logged in.
 5. It turns on linger for the user, so systemd user units from the home
-   configuration start at boot.
+   configuration, including Rex's, start at boot.
+
+A node runs the script from its `startup-script` metadata, which `cg work`
+sets only at create time. After changing the script, update the metadata of
+nodes that won't be recreated:
+
+```sh
+gcloud compute instances add-metadata thomas-george-cgw-<node> --zone us-east5-b \
+  --project chainguard-workstations --metadata-from-file startup-script=workstation/pet-startup.sh
+```
 
 Read its log with `sudo journalctl -u google-startup-scripts -b`.
 
