@@ -39,7 +39,14 @@ local languages = require("nvim-treesitter").get_available()
 --   -- - Visit 'SUPPORTED_LANGUAGES.md' file at
 --   --   https://github.com/nvim-treesitter/nvim-treesitter/blob/main
 -- }
+-- foxyseta/tree-sitter-prolog was deleted upstream, so these 404.
+local broken = { prolog = true, problog = true }
+local parsers = require("nvim-treesitter.parsers")
 local isnt_installed = function(lang)
+  -- Query-only languages (ecma, jsx, html_tags) have no parser to install.
+  if broken[lang] or not (parsers[lang] and parsers[lang].install_info) then
+    return false
+  end
   return #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".*", false) == 0
 end
 local to_install = vim.tbl_filter(isnt_installed, languages)
