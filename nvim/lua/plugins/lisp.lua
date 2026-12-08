@@ -2,7 +2,8 @@
 ---@type LazySpec[]
 return {
   {
-    enabled = true,
+    -- local checkout; only present on machines where it's been cloned
+    enabled = vim.uv.fs_stat(vim.fn.getenv("HOME") .. "/git/nrepl-lsp") ~= nil,
     dir = vim.fn.getenv("HOME") .. "/git/nrepl-lsp",
     ft = { "clojure" },
     config = true,
