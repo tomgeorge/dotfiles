@@ -5,7 +5,7 @@ project) run Chainguard OS with a Nix-managed home:
 
 | Node | Kind | Size | Home config | Rex host on the Mac | For |
 | --- | --- | --- | --- | --- | --- |
-| `work-amd64` | pet | `standard` (8 vCPU, 32G) | `homeConfigurations.work-amd64` | `workstation` | general work, long-running agents |
+| `work-amd64` | pet | `standard` (8 vCPU, 32G) | `homeConfigurations.work-amd64` | `Work Box` | general work, long-running agents |
 | `unblok` | custom node | `standard` | `homeConfigurations.unblok` | `unblok` | unblok only: git, gh, linear-cli, pi, Rex |
 | `agents` | custom node | `n2-standard-16` | `homeConfigurations.agents` | `Gremlin Lab` | always-on agents: gremlin-lab, pi, Claude Code, Rex |
 
@@ -84,7 +84,7 @@ first and check from the Mac:
 
 ```sh
 rex --timeout 30s hosts check
-rex -S workstation new check && rex -S workstation kill check
+rex -S "Work Box" new check && rex -S "Work Box" kill check
 ```
 
 **Restart unblok.** A Rex server restart restores sessions as plain shells
