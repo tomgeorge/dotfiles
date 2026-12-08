@@ -61,9 +61,13 @@ home-manager switch --flake ~/git/dotfiles/nix#$(hostname | sed 's/.*-cgw-//')
 The script activates home-manager only on a fresh home disk, so a recreate
 doesn't apply config changes.
 
-**Bump Rex.** Run `nix/pkgs/update-rex.sh` (preview channel by default), then
-switch both nodes. A server that doesn't match the Mac app's version can refuse
-the app's connections. After bumping, check from the Mac:
+**Bump Rex.** Rex comes from the `rex` flake input (snapshot channel), shared
+with meerkat. Run `nix flake update rex` in `nix/`, then switch the nodes. A
+switch doesn't restart the running server; it picks up the new binary at the
+next `sudo systemctl restart rex.service`, crash restart, or recreate, and a
+restart ends every session's running commands. A server that doesn't match the
+Mac app's version can refuse the app's connections, so restart `work-amd64`
+first and check from the Mac:
 
 ```sh
 rex --timeout 30s hosts check

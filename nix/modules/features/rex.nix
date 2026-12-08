@@ -8,9 +8,13 @@ in
     # The Rex CLI for the cloud workstations, whose server pet-startup.sh runs.
     # NixOS hosts use nixos.rex below instead. On the Mac, the app ships its own rex.
     homeManager.rex =
-      { lib, pkgs, ... }:
+      { lib, ... }:
       {
-        home.packages = [ (pkgs.callPackage ../../pkgs/rex.nix { }) ];
+        # Same locked Rex flake as nixos.rex; `nix flake update rex` bumps both.
+        imports = [ inputs.rex.homeManagerModules.default ];
+        programs.rex.enable = true;
+        # ~/.ssh/config isn't managed by home-manager here either.
+        programs.rex.sshGuard = false;
 
         # The variables below only reach shells that load home-manager's
         # session variables, which needs a managed shell config.
