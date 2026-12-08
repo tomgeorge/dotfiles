@@ -38,8 +38,11 @@ sets only at create time. After changing the script, update the metadata of
 nodes that won't be recreated:
 
 ```sh
-gcloud compute instances add-metadata thomas-george-cgw-<node> --zone us-east5-b \
-  --project chainguard-workstations --metadata-from-file startup-script=workstation/pet-startup.sh
+i=thomas-george-cgw-<node> p=chainguard-workstations
+# Nodes live in different zones.
+zone=$(gcloud compute instances list --project $p --filter="name=$i" --format='value(zone)')
+gcloud compute instances add-metadata $i --zone $zone --project $p \
+  --metadata-from-file startup-script=workstation/pet-startup.sh
 ```
 
 Read its log with `sudo journalctl -u google-startup-scripts -b`.
