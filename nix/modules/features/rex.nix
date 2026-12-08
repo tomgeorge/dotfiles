@@ -2,8 +2,19 @@
 
 {
   flake.modules = {
+    # Macs: Rex.app (installed from its DMG; nothing packages the app yet) runs
+    # the server and ships its own rex, so Nix only writes the config.
+    homeManager.rexApp = {
+      imports = [ inputs.rex.homeManagerModules.default ];
+      programs.rex = {
+        enable = true;
+        package = null;
+        config = ../../../rex/init.lua;
+      };
+    };
+
     # The Rex CLI for the cloud workstations; rexServer runs their server.
-    # NixOS hosts use nixos.rex below instead. On the Mac, the app ships its own rex.
+    # NixOS hosts use nixos.rex below instead.
     homeManager.rex =
       { lib, ... }:
       {

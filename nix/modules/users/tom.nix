@@ -64,6 +64,7 @@ in
         hm.default
         hm.devWork
         hm.piWork
+        hm.rexApp
       ];
       homeManager.tom-workstation.imports = [
         hm.headless
