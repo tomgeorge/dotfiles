@@ -1,12 +1,8 @@
 { inputs, ... }:
 
-let
-  runtimeDir = "/run/rex";
-in
 {
   flake.modules = {
-    # The Rex CLI for the cloud workstations. Add rexServer to run the server
-    # from home-manager, or rexSystemUnit while pet-startup.sh still runs it.
+    # The Rex CLI for the cloud workstations; rexServer runs their server.
     # NixOS hosts use nixos.rex below instead. On the Mac, the app ships its own rex.
     homeManager.rex =
       { lib, ... }:
@@ -27,15 +23,8 @@ in
         home.sessionVariables.REX_AUTOSTART = "0";
       };
 
-    # Workstations whose server pet-startup.sh still runs as a system service,
-    # with its sockets in /run/rex, not in the logind-managed /run/user/<uid>.
-    homeManager.rexSystemUnit = {
-      home.sessionVariables.REX_RUNTIME_DIR = runtimeDir;
-    };
-
-    # Workstations whose server runs from home-manager as a lingering user
-    # service; pet-startup.sh then skips its system unit. Set
-    # services.rex.tailscale.hostname per node.
+    # The cloud workstations' server, a lingering user service (pet-startup.sh
+    # turns on linger). Set services.rex.tailscale.hostname per node.
     homeManager.rexServer =
       { config, ... }:
       let
