@@ -24,7 +24,7 @@ instance's `startup-script` metadata. It rebuilds what the root disk loses:
 3. On a fresh home disk, it activates the home-manager configuration named
    after the node (`<account>-cgw-<node>` → `#<node>`), from
    `~/git/dotfiles/nix` when that clone exists, or else from GitHub.
-4. If the home configuration includes `hm.rexServer` (unblok), it leaves Rex
+4. If the home configuration includes `hm.rexServer` (unblok, agents), it leaves Rex
    to that home-manager user service, which joins the tailnet itself as
    `<instance>-rex`. Otherwise it runs Rex as the system service
    `rex.service`, with sockets in `/run/rex`, and

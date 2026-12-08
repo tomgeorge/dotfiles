@@ -83,7 +83,8 @@ in
       homeManager.tom-agents.imports = [
         hm.base
         hm.rex
-        hm.rexSystemUnit
+        hm.rexServer
+        { services.rex.tailscale.hostname = "thomas-george-cgw-agents-rex"; }
         hm.agents
         hm.pi
         hm.piWork
