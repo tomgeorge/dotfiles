@@ -107,9 +107,9 @@ without rerunning their commands. After a restart or a recreate, open the
 
 ## Gotchas
 
-- ssh shells on a node have no `XDG_RUNTIME_DIR`, so `rex` there can't find
-  the server. Run `export XDG_RUNTIME_DIR=/run/user/$(id -u)` first. Shells
-  inside Rex get it from the user manager.
+- ssh logins on a node get no logind session, so `hm.rexServer` sets
+  `XDG_RUNTIME_DIR=/run/user/<uid>` in the shell profile; without it `rex` and
+  `systemctl --user` can't find the user manager.
 - On the Mac, macOS caches a failed lookup of a new node's MagicDNS name for a
   few minutes. If `rex -S` says "no such host" right after a sign-in, wait a
   couple of minutes before you query again.
