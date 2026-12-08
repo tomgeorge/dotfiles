@@ -10,14 +10,9 @@
       ++ (with inputs.self.modules.nixos; [
         home-manager
         tom
-        desktop
         fish
+        rex
       ]);
-
-      # Add Hyprland/noctalia HM modules for this host (not on macbooks)
-      home-manager.users.tgeorge.imports = with inputs.self.modules.homeManager; [
-        desktop
-      ];
 
       nixpkgs.config.allowUnfree = true;
 
@@ -33,7 +28,6 @@
       environment.systemPackages = with pkgs; [
         vim
         wget
-        kitty
         git
       ];
 
@@ -43,6 +37,14 @@
       ];
 
       services.openssh.enable = true;
+      services.tailscale.enable = true;
+      # Without resolved, tailscaled overwrites resolv.conf with MagicDNS alone
+      # and nothing outside the tailnet resolves.
+      services.resolved.enable = true;
+
+      # Lets agents run nixos-rebuild over SSH, where there's no one to type a
+      # password.
+      security.sudo.wheelNeedsPassword = false;
 
       system.stateVersion = "25.11";
     };
