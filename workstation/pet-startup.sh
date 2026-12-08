@@ -18,7 +18,7 @@ readonly NIXBLD_GID=30000
 readonly NIXBLD_FIRST_UID=30001
 readonly NIXBLD_COUNT=32
 readonly NIX_PROFILE=/nix/var/nix/profiles/default
-# Where the server's sockets live. hm.rex points the CLI here too.
+# Where the system unit's sockets live. hm.rexSystemUnit points the CLI here too.
 readonly REX_RUNTIME_DIR=/run/rex
 # Used only when the home disk has no clone of the dotfiles yet.
 readonly DOTFILES_FLAKE='github:tomgeorge/dotfiles?dir=nix'
@@ -178,19 +178,14 @@ setup_home_manager() {
 	as_user "out=\$(nix build --no-link --print-out-paths '$flake#homeConfigurations.$node.activationPackage'); HOME_MANAGER_BACKUP_EXT=backup \$out/activate"
 }
 
-# Before 2026-11-20 Rex ran as a user service, which needs linger. Move those
-# units aside so the user manager can't start a second server.
-retire_user_rex_units() {
-	local dir aside
-	dir="$(getent passwd "$PET_USER" | cut -d: -f6)/.config/systemd/user"
-	aside="$dir/retired-by-pet-startup"
-	local f
-	for f in rex.service rex.socket rex.service.d default.target.wants/rex.service sockets.target.wants/rex.socket; do
-		[ -e "$dir/$f" ] || [ -L "$dir/$f" ] || continue
-		install -d -o "$PET_USER" "$aside"
-		mv "$dir/$f" "$aside/$(echo "$f" | tr / _)"
-		log "retired user unit $f"
-	done
+# A home configuration with hm.rexServer runs Rex as a user service, which
+# linger starts at boot; a second server on the same state directory would
+# fight it. The link into the store tells home-manager's unit from older
+# hand-made ones.
+home_runs_rex() {
+	local unit
+	unit="$(getent passwd "$PET_USER" | cut -d: -f6)/.config/systemd/user/rex.service"
+	[[ $(readlink -f "$unit") == /nix/store/* ]]
 }
 
 write_rex_units() {
@@ -252,7 +247,10 @@ write_rex_units() {
 
 setup_rex() {
 	setup_home_manager
-	retire_user_rex_units
+	if home_runs_rex; then
+		log "rex: runs as the home-manager user service"
+		return 0
+	fi
 	write_rex_units
 	systemctl daemon-reload
 	systemctl enable rex.service rex-tailscale-serve.service

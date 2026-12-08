@@ -69,16 +69,21 @@ in
         hm.headless
         hm.devWork
         hm.rex
+        hm.rexSystemUnit
       ];
       homeManager.tom-unblok.imports = [
         hm.base
         hm.pi
         hm.rex
+        hm.rexServer
         hm.unblok
+        # Unique on the shared Chainguard tailnet.
+        { services.rex.tailscale.hostname = "thomas-george-cgw-unblok-rex"; }
       ];
       homeManager.tom-agents.imports = [
         hm.base
         hm.rex
+        hm.rexSystemUnit
         hm.agents
         hm.pi
         hm.piWork
