@@ -192,6 +192,10 @@ in
               callbackUrl = "http://localhost:53682/callback";
             };
           };
+          glean = {
+            url = "https://chainguard-be.glean.com/mcp/default";
+            description = "Search Chainguard's internal docs, wikis, tickets, and other company knowledge";
+          };
         };
       };
   };
