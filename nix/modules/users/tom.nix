@@ -81,6 +81,9 @@ in
         hm.base
         hm.rex
         hm.agents
+        hm.pi
+        hm.piWork
+        hm.claudeCode
       ];
     }
   ];
