@@ -1,5 +1,5 @@
--- Rex config, written to ~/.config/rex/init.lua by nix (nixos.rex in
--- nix/modules/features/rex.nix). After a rebuild, run `rex config reload`.
+-- Rex config, written to ~/.config/rex/init.lua by nix on every machine
+-- (nix/modules/features/rex.nix). After a rebuild, run `rex config reload`.
 
 -- Resume nvim after a server restart. nvim-osc7577 (nvim/lua/plugins) reports
 -- `nvim -S <session file>`; Rex only runs commands a rule trusts.
