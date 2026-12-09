@@ -126,11 +126,9 @@ in
             home.file.".pi/agent/settings.json".source = json.generate "pi-settings.json" settings;
             # Skills every machine gets; piWork adds the work-only ones.
             pi.skills = [
-              "approve-pr"
               "arts-artifact"
               "arts-report"
               "google-style"
-              "hey"
               "rex"
               "simple-code"
               "weekly-review"
