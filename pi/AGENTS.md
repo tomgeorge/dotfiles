@@ -13,7 +13,7 @@
 - Don't add dependencies without asking.
 - Handle errors explicitly; don't swallow them.
 - Parse untrusted input once at the boundary into typed values; no `any`, `!`, or unchecked casts.
-- Before writing non-trivial code (a new function, type, or package, or a change to how something decides), read `~/.agents/skills/simple-code/RUBRIC.md` and design to it. Before calling the code done, reread your diff against the rubric's questions and fix what you braided together. It's a lens, not a checklist: the codebase's conventions win, and don't add abstractions to satisfy it.
+- Before writing non-trivial code (a new function, type, or package, or a change to how something decides), read `~/.pi/agent/skills/simple-code/RUBRIC.md` and design to it. Before calling the code done, reread your diff against the rubric's questions and fix what you braided together. It's a lens, not a checklist: the codebase's conventions win, and don't add abstractions to satisfy it.
 
 ## Verification
 - After changes, run the project's formatter, linter, and tests. If you can't verify something, say so.
