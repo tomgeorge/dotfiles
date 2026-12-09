@@ -1,11 +1,31 @@
 {
   flake.modules = {
     homeManager.base =
-      { config, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        # Set only when home-manager runs inside nix-darwin or NixOS.
+        osConfig ? null,
+        ...
+      }:
       let
         username = config.user.username;
       in
       {
+        # Standalone home-manager is the cloud workstations: a script, not a
+        # fish alias, so it works from bash and non-interactive shells too.
+        # Same flake choice as workstation/pet-startup.sh; the config is named
+        # after the node, the part of the hostname after -cgw-.
+        home.packages = lib.optional (osConfig == null) (
+          pkgs.writeShellScriptBin "rebuild" ''
+            flake=github:tomgeorge/dotfiles?dir=nix
+            [ -f "$HOME/git/dotfiles/nix/flake.nix" ] && flake="$HOME/git/dotfiles/nix"
+            node=$(${pkgs.hostname}/bin/hostname)
+            exec home-manager switch --flake "$flake#''${node#*-cgw-}" "$@"
+          ''
+        );
+
         home = {
           inherit username;
           homeDirectory =
