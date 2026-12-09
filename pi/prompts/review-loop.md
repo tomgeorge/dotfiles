@@ -75,7 +75,7 @@ Reviewers told to find problems invent them, so don't presume one exists. The `r
 - In rounds 2 and later, also send the "already decided" list (see below), with the instruction: "Don't re-raise these unless the code changed in a way that makes them newly relevant."
 
 Reviewer D has its own bar, because design costs don't show up as failing tests. Tell D:
-- Read `~/.agents/skills/simple-code/RUBRIC.md` first and use it as a lens, not a checklist. Methods, pointers, mutable state and positional arguments are not findings by themselves; unnecessary coupling is.
+- Read `~/.pi/agent/skills/simple-code/RUBRIC.md` first and use it as a lens, not a checklist. Methods, pointers, mutable state and positional arguments are not findings by themselves; unnecessary coupling is.
 - Report only problems the change introduces or materially worsens. Evidence may come from surrounding code.
 - The codebase's own conventions (AGENTS.md, neighbouring packages) win over the rubric.
 - Format: `[high|medium|low][simplicity|idiom] path:line: problem. Concerns: <the two or more things braided together, or the idiom broken>. Cost: <a concrete change that must now touch both concerns, a test that can't be written without the other concern (e.g. arithmetic only testable through a database), a bug class the coupling invites, or the existing helper/dependency it duplicates>. Smallest change: <one line>.`
@@ -106,7 +106,7 @@ Add every rejected and deferred finding to the "already decided" list.
 ## 3. Fix and verify
 - Before the first fix of each round, snapshot `DIR` so the next round can review only the fixes: `SNAP=$(git -C "$DIR" stash create)`, or `git -C "$DIR" rev-parse HEAD` if that prints nothing. It doesn't touch the worktree. Also save the list of untracked files from `git -C "$DIR" status --porcelain`.
 - Fix each accepted finding until its failing test passes (green). Change only what the finding names, minimally, in the existing style. Don't add abstractions, defensive checks, or options that no finding asked for.
-- Simplicity fixes are behavior-preserving refactors. Green checks are not proof on their own: walk the "Watch for behavior drift" list in `~/.agents/skills/simple-code/SKILL.md` (step 4), and check transaction boundaries, locking, cancellation, error contracts, ordering, and nil vs. empty. When you pull a pure core out of I/O, add table tests for the core.
+- Simplicity fixes are behavior-preserving refactors. Green checks are not proof on their own: walk the "Watch for behavior drift" list in `~/.pi/agent/skills/simple-code/SKILL.md` (step 4), and check transaction boundaries, locking, cancellation, error contracts, ordering, and nil vs. empty. When you pull a pure core out of I/O, add table tests for the core.
 - You may skip a fix that seems unsafe or would need a wider change. List it as unresolved instead of forcing it.
 - Run all the checks in `DIR`. Fix any failures your changes caused.
 - Don't commit, push, or change git history. Leave the changes uncommitted in `DIR` for me. For a crew target, this means the integration branch's worktree.

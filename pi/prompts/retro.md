@@ -18,7 +18,7 @@ Blame the instructions, not the agent: "AGENTS.md doesn't say this machine has G
 Read the surfaces a fix might land in, so you don't propose something that already exists:
 - global instructions: `~/.pi/agent/AGENTS.md` and `~/.pi/agent/WORK.md`;
 - the repo's own `AGENTS.md` or `CLAUDE.md`, for repo-specific friction;
-- prompts in `~/.pi/agent/prompts/`, agent definitions in `~/.pi/agent/agents/`, skills in `~/.agents/skills/` and `~/.claude/skills/`, and extensions in `~/git/dotfiles/pi/extensions/`.
+- prompts in `~/.pi/agent/prompts/`, agent definitions in `~/.pi/agent/agents/`, skills in `~/.pi/agent/skills/` (linked from `~/git/dotfiles/agents/skills/`), and extensions in `~/git/dotfiles/pi/extensions/`.
 
 ## 3. Propose
 Write at most **8 proposals**. That's a cap, not a target. A quiet week gets a three-line digest. Don't invent findings to fill it.
