@@ -47,6 +47,8 @@
         # systemctl --user) can't find the user manager's runtime dir.
         home.sessionVariablesExtra = ''
           export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+          # Per-machine variables kept out of this repo, such as work cloud settings.
+          if [ -f "$HOME/.config/local.env" ]; then . "$HOME/.config/local.env"; fi
         '';
         services.rex = {
           enable = true;
