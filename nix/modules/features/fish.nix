@@ -23,6 +23,7 @@
 
     homeManager.fish =
       {
+        lib,
         pkgs,
         # Set only when home-manager runs inside nix-darwin or NixOS.
         osConfig ? null,
@@ -47,13 +48,12 @@
                 "diskutil erasevolume HFS+ 'RAMDisk' $(hdiutil attach -nomount ram://2048)"
               else
                 "echo 'not implemented'";
-            # darwin-rebuild and nixos-rebuild pick the config by hostname.
+          }
+          # darwin-rebuild and nixos-rebuild pick the config by hostname. The
+          # cloud workstations get a rebuild script from the base module.
+          // lib.optionalAttrs (osConfig != null) {
             rebuild =
-              if osConfig == null then
-                # Standalone home-manager: the cloud workstations, whose
-                # config is named after the node (see workstation/README.md).
-                "home-manager switch --flake ${flake}#(hostname | string replace -r '.*-cgw-' '')"
-              else if pkgs.stdenv.hostPlatform.isDarwin then
+              if pkgs.stdenv.hostPlatform.isDarwin then
                 "sudo darwin-rebuild switch --flake ${flake}"
               else
                 "sudo nixos-rebuild switch --flake ${flake}";
