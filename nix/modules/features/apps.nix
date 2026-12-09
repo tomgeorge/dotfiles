@@ -5,6 +5,11 @@
     homeManager.apps =
       { pkgs, lib, ... }:
       {
+        # hey's skill comes from the same pinned source as the CLI, so the two
+        # update together with `nix flake update hey-cli`. It carries no
+        # .managed-by-hey-cli marker, so hey's own skill refresh leaves it alone.
+        home.file.".claude/skills/hey".source = "${inputs.hey-cli}/skills/hey";
+        home.file.".pi/agent/skills/hey".source = "${inputs.hey-cli}/skills/hey";
         home.packages = [
           inputs.hey-cli.packages.${pkgs.stdenv.hostPlatform.system}.default
         ]
