@@ -107,6 +107,10 @@ in
           default = { };
           description = "MCP servers for ~/.pi/agent/mcp.json. The file is left alone when empty.";
         };
+        options.pi.skills = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          description = "Skills under claude/skills to link into ~/.claude/skills. Definitions from several modules add up.";
+        };
         options.pi.liveLinks = lib.mkOption {
           type = lib.types.bool;
           default = pkgs.stdenv.hostPlatform.isDarwin;
@@ -121,6 +125,17 @@ in
               pkgs.pi-acp
             ];
             home.file.".pi/agent/settings.json".source = json.generate "pi-settings.json" settings;
+            # Skills every machine gets; piWork adds the work-only ones.
+            pi.skills = [
+              "google-style"
+              "hey"
+              "rex"
+              # Written by the Claude desktop app, untracked.
+              "synced"
+              "terminal-browser"
+              "weekly-review"
+              "writing-clearly-and-concisely"
+            ];
           }
 
           (lib.mkIf (config.pi.mcpServers != { }) {
@@ -130,6 +145,16 @@ in
           })
 
           (lib.mkIf config.pi.liveLinks {
+            # ~/.claude/skills used to be one link to the checkout. Left in
+            # place, the per-skill links below are written through it into the
+            # checkout, so remove it first. It is only a link; once a machine
+            # has switched, the path is a directory and this does nothing.
+            # shortcut: remove once every machine has switched.
+            home.activation.unlinkClaudeSkillsDir = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+              if [ -L "$HOME/.claude/skills" ]; then
+                run rm "$HOME/.claude/skills"
+              fi
+            '';
             home.file = {
               ".pi/agent/AGENTS.md".source = live "pi/AGENTS.md";
               ".pi/agent/prompts".source = live "pi/prompts";
@@ -145,12 +170,16 @@ in
               # Link only skills/: ~/.agents also holds .skill-lock.json from the
               # skills installer.
               ".agents/skills".source = live "agents/skills";
-              ".claude/skills".source = live "claude/skills";
             }
             // lib.listToAttrs (
               map (
                 name: lib.nameValuePair ".pi/agent/extensions/${name}" { source = live "pi/extensions/${name}"; }
               ) extensions
+            )
+            # One link per skill, not one for the directory, so a machine gets
+            # only the skills its modules list.
+            // lib.listToAttrs (
+              map (name: lib.nameValuePair ".claude/skills/${name}" { source = live "claude/skills/${name}"; }) config.pi.skills
             );
           })
         ];
@@ -183,6 +212,8 @@ in
     piWork =
       { config, ... }:
       {
+        # Helpers on Gemini and Codex for work tasks; not on personal machines.
+        pi.skills = [ "neon-dispatch" ];
         pi.mcpServers = sharedMcpServers config // {
           slack = {
             url = "https://mcp.slack.com/mcp";
