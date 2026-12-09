@@ -79,7 +79,6 @@ in
           enableInstallTelemetry = false;
           compaction.enabled = true;
           retry.enabled = true;
-          skills = [ "~/.claude/skills" ];
           inherit packages;
         };
 
@@ -109,7 +108,7 @@ in
         };
         options.pi.skills = lib.mkOption {
           type = lib.types.listOf lib.types.str;
-          description = "Skills under claude/skills to link into ~/.claude/skills. Definitions from several modules add up.";
+          description = "Skills under agents/skills to link into ~/.claude/skills and ~/.pi/agent/skills. Definitions from several modules add up.";
         };
         options.pi.liveLinks = lib.mkOption {
           type = lib.types.bool;
@@ -127,12 +126,13 @@ in
             home.file.".pi/agent/settings.json".source = json.generate "pi-settings.json" settings;
             # Skills every machine gets; piWork adds the work-only ones.
             pi.skills = [
+              "approve-pr"
+              "arts-artifact"
+              "arts-report"
               "google-style"
               "hey"
               "rex"
-              # Written by the Claude desktop app, untracked.
-              "synced"
-              "terminal-browser"
+              "simple-code"
               "weekly-review"
               "writing-clearly-and-concisely"
             ];
@@ -164,24 +164,33 @@ in
               ".pi/agent/leader.json".source = live "pi/leader.json";
               # Live, not a store copy: pi-web-access's curator writes its provider choice back here.
               ".pi/agent/web-search.json".source = live "pi/web-search.json";
-
-              # Skills. pi reads ~/.agents/skills itself and ~/.claude/skills
-              # through `settings.skills`; Claude Code reads ~/.claude/skills too.
-              # Link only skills/: ~/.agents also holds .skill-lock.json from the
-              # skills installer.
-              ".agents/skills".source = live "agents/skills";
             }
             // lib.listToAttrs (
               map (
                 name: lib.nameValuePair ".pi/agent/extensions/${name}" { source = live "pi/extensions/${name}"; }
               ) extensions
             )
-            # One link per skill, not one for the directory, so a machine gets
-            # only the skills its modules list.
+            # Each skill goes into the folder each harness reads by default, one
+            # link per skill so a machine gets only the skills its modules list.
+            # ~/.agents/skills is left to skill installers.
             // lib.listToAttrs (
-              map (name: lib.nameValuePair ".claude/skills/${name}" { source = live "claude/skills/${name}"; }) config.pi.skills
+              lib.concatMap (name: [
+                (lib.nameValuePair ".claude/skills/${name}" { source = live "agents/skills/${name}"; })
+                (lib.nameValuePair ".pi/agent/skills/${name}" { source = live "agents/skills/${name}"; })
+              ]) config.pi.skills
             );
           })
+
+          # terminal-browser ships its skill; terminal.nix installs it on the Macs only.
+          (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+            let
+              skill = "${pkgs.callPackage ../../pkgs/terminal-browser.nix { }}/share/terminal-browser/skills/default/terminal-browser";
+            in
+            {
+              home.file.".claude/skills/terminal-browser".source = skill;
+              home.file.".pi/agent/skills/terminal-browser".source = skill;
+            }
+          ))
         ];
       };
 
