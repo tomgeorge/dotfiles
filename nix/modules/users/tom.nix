@@ -71,6 +71,7 @@ in
         hm.devWork
         hm.rex
         hm.rexServer
+        hm.linearCli
         { services.rex.tailscale.hostname = "thomas-george-cgw-work-amd64-rex"; }
       ];
       homeManager.tom-unblok.imports = [
@@ -79,6 +80,7 @@ in
         hm.rex
         hm.rexServer
         hm.unblok
+        hm.linearCli
         # Unique on the shared Chainguard tailnet.
         { services.rex.tailscale.hostname = "thomas-george-cgw-unblok-rex"; }
       ];
@@ -88,6 +90,7 @@ in
         hm.rexServer
         { services.rex.tailscale.hostname = "thomas-george-cgw-agents-rex"; }
         hm.agents
+        hm.linearCli
         hm.pi
         hm.piWork
         hm.claudeCode
