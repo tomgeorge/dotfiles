@@ -31,7 +31,6 @@
           # pi installs its settings.packages with npm; pi-anthropic-auth among
           # them keeps the review agents on the Anthropic subscription.
           pkgs.nodejs
-          (pkgs.callPackage ../../pkgs/linear-cli.nix { })
         ];
 
         # unblok's install.sh links `unblok` here, and review agents run it from
