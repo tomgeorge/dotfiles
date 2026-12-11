@@ -136,6 +136,24 @@ in
             ];
           }
 
+          # Third-party skill, pinned to a commit and linked from the store.
+          (
+            let
+              skill = "${
+                pkgs.fetchFromGitHub {
+                  owner = "janestreet";
+                  repo = "agent_skills";
+                  rev = "45a7e47ad18b692e0df94df5619bc38b482f3d51";
+                  hash = "sha256-Pqx/s/QdyNF63jaYKomoSoYDZM/Sdl5+7g05GesJRSw=";
+                }
+              }/socratic-tutor";
+            in
+            {
+              home.file.".claude/skills/socratic-tutor".source = skill;
+              home.file.".pi/agent/skills/socratic-tutor".source = skill;
+            }
+          )
+
           (lib.mkIf (config.pi.mcpServers != { }) {
             home.file.".pi/agent/mcp.json".source = json.generate "pi-mcp.json" {
               mcpServers = config.pi.mcpServers;
