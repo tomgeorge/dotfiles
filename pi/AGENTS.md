@@ -32,12 +32,14 @@ Tickets (Linear, GitHub issues) in a project should read as a short narrative of
 - Lead with what changes for users or the team, and why it matters.
 - Add a short "Done when" list of observable results.
 - Include implementation details only when they're needed context, such as blocking PRs, ordering constraints, or risks.
+- Put the evidence a ticket rests on (run logs, verdict tables, test output) on the ticket itself: upload the file, or put the table in a comment. A path on my workstation is not evidence, because nobody else can open it. Trim long logs to the part that shows the result, say it's an excerpt, and leave out tokens and credentials.
 
 ## Shell
 - Use non-interactive commands; avoid anything that waits on a pager, editor, or watcher.
 - Use `rg` and `fd`.
 - coreutils and sed on PATH are GNU (nix), not BSD: use `date -d '+7 days'`, `stat -c`, and `sed -i` without `''`.
 - Don't use `sudo` or modify files outside the project without asking.
+- On Linux, open terminal-browser beside you with `rex split -b "$REX_BLOCK" --focus=false -- terminal-browser open <url>`, not `--split`: its split runs the inner launcher without the wrapper's `LD_LIBRARY_PATH`, so Chromium fails to load.
 
 ## Research
 Use `ketch` for external research: `search` (add `--scrape` for page content), `scrape <url>...`, `code "query" --lang go` for OSS code, and `docs "query" --library /org/repo` for library docs. `ketch <command> --help` has the details.
