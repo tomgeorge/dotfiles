@@ -87,6 +87,8 @@ in
         # run-panel isn't listed: it's a library the others import by path.
         dotfiles = "${config.home.homeDirectory}/git/dotfiles";
         live = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
+        # Machines without the checkout get a store copy instead of a live link.
+        agentsMd = if config.pi.liveLinks then live "pi/AGENTS.md" else ../../../pi/AGENTS.md;
         extensions = [
           "advisor"
           "crew"
@@ -124,6 +126,9 @@ in
               pkgs.pi-acp
             ];
             home.file.".pi/agent/settings.json".source = json.generate "pi-settings.json" settings;
+            # One set of instructions for pi and Claude Code.
+            home.file.".pi/agent/AGENTS.md".source = agentsMd;
+            home.file.".claude/CLAUDE.md".source = agentsMd;
             # Skills every machine gets; piWork adds the work-only ones.
             pi.skills = [
               "arts-artifact"
@@ -172,7 +177,6 @@ in
               fi
             '';
             home.file = {
-              ".pi/agent/AGENTS.md".source = live "pi/AGENTS.md";
               ".pi/agent/prompts".source = live "pi/prompts";
               # Agent definitions for pi-rex-agents; same names override its bundled ones.
               ".pi/agent/agents".source = live "pi/agents";
@@ -200,7 +204,9 @@ in
           # terminal-browser ships its skill; terminal.nix installs it on the Macs only.
           (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
             let
-              skill = "${pkgs.callPackage ../../pkgs/terminal-browser.nix { }}/share/terminal-browser/skills/default/terminal-browser";
+              skill = "${
+                pkgs.callPackage ../../pkgs/terminal-browser.nix { }
+              }/share/terminal-browser/skills/default/terminal-browser";
             in
             {
               home.file.".claude/skills/terminal-browser".source = skill;
