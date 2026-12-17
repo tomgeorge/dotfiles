@@ -14,3 +14,5 @@ rex.set("resume.trust", {
 -- Minimize the focused floating window (formerly unblok_hide, whose only working
 -- part was this fallback).
 rex.bind("alt+cmd+j", "pane.minimize_floating")
+
+rex.bind("cmd+b", "client.sidebar.toggle")
