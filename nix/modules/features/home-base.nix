@@ -33,6 +33,11 @@
           stateVersion = "25.05";
         };
 
+        # Per-machine variables kept out of this repo, such as work cloud settings.
+        home.sessionVariablesExtra = ''
+          if [ -f "$HOME/.config/local.env" ]; then . "$HOME/.config/local.env"; fi
+        '';
+
         programs.home-manager.enable = true;
       };
   };
