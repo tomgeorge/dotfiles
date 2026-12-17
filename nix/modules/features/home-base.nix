@@ -10,7 +10,7 @@
         ...
       }:
       let
-        username = config.user.username;
+        inherit (config.user) username;
       in
       {
         # Standalone home-manager is the cloud workstations: a script, not a
@@ -18,12 +18,16 @@
         # Same flake choice as workstation/pet-startup.sh; the config is named
         # after the node, the part of the hostname after -cgw-.
         home.packages = lib.optional (osConfig == null) (
-          pkgs.writeShellScriptBin "rebuild" ''
-            flake=github:tomgeorge/dotfiles?dir=nix
-            [ -f "$HOME/git/dotfiles/nix/flake.nix" ] && flake="$HOME/git/dotfiles/nix"
-            node=$(${pkgs.hostname}/bin/hostname)
-            exec home-manager switch --flake "$flake#''${node#*-cgw-}" "$@"
-          ''
+          pkgs.writeShellApplication {
+            name = "rebuild";
+            runtimeInputs = [ pkgs.hostname ];
+            text = ''
+              flake="github:tomgeorge/dotfiles?dir=nix"
+              [ -f "$HOME/git/dotfiles/nix/flake.nix" ] && flake="$HOME/git/dotfiles/nix"
+              node=$(hostname)
+              exec home-manager switch --flake "$flake#''${node#*-cgw-}" "$@"
+            '';
+          }
         );
 
         home = {

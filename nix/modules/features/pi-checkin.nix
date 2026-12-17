@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   flake.modules = {
     # Quiet agent check-in across HEY, Todoist, and Fantastical (pi/prompts/checkin.md).

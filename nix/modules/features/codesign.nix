@@ -9,10 +9,11 @@
     let
       cfg = config.codesign;
       openssl = lib.getExe pkgs.openssl;
-      dir = "/var/root/nix-codesign";
-      keychain = "${dir}/codesign.keychain-db";
-      password = "${dir}/password";
+      dir = lib.escapeShellArg "/var/root/nix-codesign";
+      keychain = lib.escapeShellArg "/var/root/nix-codesign/codesign.keychain-db";
+      password = lib.escapeShellArg "/var/root/nix-codesign/password";
       identity = "Nix Code Signing";
+      identityArg = lib.escapeShellArg identity;
     in
     {
       # Nix builds apps ad-hoc signed, so macOS identifies them by a hash of the
@@ -65,7 +66,7 @@
           /usr/bin/security unlock-keychain -p "$(cat ${password})" ${keychain}
           apps=(${lib.escapeShellArgs cfg.apps})
           for app in "''${apps[@]}"; do
-            /usr/bin/codesign --force --keychain ${keychain} --sign "${identity}" \
+            /usr/bin/codesign --force --keychain ${keychain} --sign ${identityArg} \
               "/Applications/Nix Apps/$app" 2>/dev/null \
               || echo "warning: couldn't sign $app" >&2
           done

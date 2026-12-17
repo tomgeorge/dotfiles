@@ -3,9 +3,7 @@
     darwin.qemu =
       { pkgs, ... }:
       {
-        environment.systemPackages = with pkgs; [
-          qemu
-        ];
+        environment.systemPackages = [ pkgs.qemu ];
       };
   };
 }

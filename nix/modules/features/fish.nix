@@ -5,9 +5,6 @@
       {
         programs.fish.enable = true;
 
-        environment.systemPackages = [ pkgs.fish ];
-        environment.shells = [ pkgs.fish ];
-
         users.users.${config.user.username}.shell = pkgs.fish;
 
         homebrew.enableFishIntegration = true;
@@ -48,15 +45,14 @@
                 "diskutil erasevolume HFS+ 'RAMDisk' $(hdiutil attach -nomount ram://2048)"
               else
                 "echo 'not implemented'";
-          }
-          # darwin-rebuild and nixos-rebuild pick the config by hostname. The
-          # cloud workstations get a rebuild script from the base module.
-          // lib.optionalAttrs (osConfig != null) {
-            rebuild =
+            # darwin-rebuild and nixos-rebuild pick the config by hostname. The
+            # cloud workstations get a rebuild script from the base module.
+            rebuild = lib.mkIf (osConfig != null) (
               if pkgs.stdenv.hostPlatform.isDarwin then
                 "sudo darwin-rebuild switch --flake ${flake}"
               else
-                "sudo nixos-rebuild switch --flake ${flake}";
+                "sudo nixos-rebuild switch --flake ${flake}"
+            );
           };
           interactiveShellInit = ''
             set -g fish_key_bindings fish_vi_key_bindings

@@ -1,4 +1,4 @@
-{ ... }:
+{ inputs, ... }:
 
 {
   flake.modules = {
@@ -18,7 +18,7 @@
         ]
         # Mac only for now: the Linux release needs its Electron patched for NixOS.
         ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-          (pkgs.callPackage ../../pkgs/terminal-browser.nix { })
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.terminal-browser
         ];
       };
   };

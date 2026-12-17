@@ -31,9 +31,7 @@
         ...
       }:
       {
-        environment.systemPackages = with pkgs; [
-          raycast
-        ];
+        environment.systemPackages = [ pkgs.raycast ];
 
         homebrew.enable = true;
         # Declare each tap nix-homebrew pins once, by its short name (owner/repo

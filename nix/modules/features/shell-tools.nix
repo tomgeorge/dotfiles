@@ -1,25 +1,18 @@
-{ lib, ... }:
-
 {
   flake.modules = {
-    darwin.shellTools =
-      { pkgs, ... }:
-      {
-        environment.systemPackages = [ pkgs.zsh ];
-        environment.shells = [ pkgs.zsh ];
+    darwin.shellTools = {
+      programs.zsh.enable = true;
 
-        programs.zsh.enable = true;
+      # Rex puts its CLI dir first on PATH, then nix-darwin resets PATH to a
+      # fixed list; put it back. Guarded because it's empty outside Rex.
+      environment.interactiveShellInit = ''
+        if [ -n "$REX_BIN_DIR" ]; then
+          export PATH="$REX_BIN_DIR:$PATH"
+        fi
+      '';
 
-        # Rex puts its CLI dir first on PATH, then nix-darwin resets PATH to a
-        # fixed list; put it back. Guarded because it's empty outside Rex.
-        environment.interactiveShellInit = ''
-          if [ -n "$REX_BIN_DIR" ]; then
-            export PATH="$REX_BIN_DIR:$PATH"
-          fi
-        '';
-
-        homebrew.enableZshIntegration = true;
-      };
+      homebrew.enableZshIntegration = true;
+    };
 
     homeManager.shellTools =
       { pkgs, ... }:
@@ -53,9 +46,7 @@
           enableBashIntegration = true;
         };
 
-        programs.bash = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
-          enable = true;
-        };
+        programs.bash.enable = !pkgs.stdenv.hostPlatform.isDarwin;
       };
   };
 }

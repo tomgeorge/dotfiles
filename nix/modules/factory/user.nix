@@ -7,70 +7,49 @@
       username,
       userFullName,
       userEmail,
-      gpgKeyId ? "",
+      gpgKeyId ? null,
     }:
+    let
+      user = {
+        inherit
+          username
+          userFullName
+          userEmail
+          gpgKeyId
+          ;
+      };
+    in
     {
-      darwin."${name}" =
-        { ... }:
-        {
-          imports = [ inputs.self.modules.darwin.userOptions ];
+      darwin."${name}" = {
+        inherit user;
 
-          user = {
-            inherit
-              username
-              userFullName
-              userEmail
-              gpgKeyId
-              ;
-          };
+        users.users."${username}".home = "/Users/${username}";
+        system.primaryUser = username;
 
-          users.users."${username}".home = "/Users/${username}";
-          system.primaryUser = username;
+        home-manager.users."${username}".imports = [
+          inputs.self.modules.homeManager."${name}"
+        ];
+      };
 
-          home-manager.users."${username}".imports = [
-            inputs.self.modules.homeManager."${name}"
+      nixos."${name}" = {
+        inherit user;
+
+        users.users."${username}" = {
+          isNormalUser = true;
+          home = "/home/${username}";
+          extraGroups = [
+            "wheel"
+            "networkmanager"
           ];
         };
 
-      nixos."${name}" =
-        { ... }:
-        {
-          imports = [ inputs.self.modules.nixos.userOptions ];
-
-          user = {
-            inherit
-              username
-              userFullName
-              userEmail
-              gpgKeyId
-              ;
-          };
-
-          users.users."${username}" = {
-            isNormalUser = true;
-            home = "/home/${username}";
-            extraGroups = [
-              "wheel"
-              "networkmanager"
-            ];
-          };
-
-          home-manager.users."${username}".imports = [
-            inputs.self.modules.homeManager."${name}"
-          ];
-        };
+        home-manager.users."${username}".imports = [
+          inputs.self.modules.homeManager."${name}"
+        ];
+      };
 
       homeManager."${name}" = {
-        imports = [ inputs.self.modules.homeManager.userOptions ];
-
-        user = {
-          inherit
-            username
-            userFullName
-            userEmail
-            gpgKeyId
-            ;
-        };
+        inherit user;
       };
     };
 }

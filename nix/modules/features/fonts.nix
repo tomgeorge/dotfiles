@@ -1,5 +1,3 @@
-{ ... }:
-
 {
   flake.modules = {
     darwin.fonts =

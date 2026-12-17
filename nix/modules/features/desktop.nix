@@ -8,14 +8,11 @@
     darwin.desktop =
       { pkgs, ... }:
       {
-        homebrew.casks = [
-        ];
-
         imports = [ inputs.self.modules.darwin.codesign ];
 
         environment.systemPackages = [
           # Lands in /Applications/Nix Apps; dinky adds itself as a login item on first run.
-          (pkgs.callPackage ../../pkgs/dinky.nix { })
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dinky
         ];
         # A window manager needs Accessibility; a stable signature keeps the
         # grant across rebuilds.
@@ -33,34 +30,30 @@
         system.defaults.NSGlobalDomain._HIHideMenuBar = true;
       };
 
-    nixos.desktop =
-      { ... }:
-      {
-        services.displayManager.ly.enable = true;
-        programs.firefox.enable = true;
+    nixos.desktop = {
+      services.displayManager.ly.enable = true;
+      programs.firefox.enable = true;
+    };
+
+    homeManager.desktop = {
+      imports = with inputs.self.modules.homeManager; [
+        noctalia
+      ];
+
+      programs.bash = {
+        enable = true;
       };
 
-    homeManager.desktop =
-      { ... }:
-      {
-        imports = with inputs.self.modules.homeManager; [
-          noctalia
-        ];
-
-        programs.bash = {
-          enable = true;
-        };
-
-        programs.noctalia = {
-          enable = true;
-        };
-        programs.vicinae.enable = true;
-        programs.waybar.enable = true;
-
-        wayland.windowManager.hyprland.extraConfig = ''
-          exec-once = vicinae server
-          bind = $mod, Space, exec, vicinae toggle
-        '';
+      programs.noctalia = {
+        enable = true;
       };
+      programs.vicinae.enable = true;
+      programs.waybar.enable = true;
+
+      wayland.windowManager.hyprland.extraConfig = ''
+        exec-once = vicinae server
+        bind = $mod, Space, exec, vicinae toggle
+      '';
+    };
   };
 }
