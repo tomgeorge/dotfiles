@@ -6,3 +6,6 @@ nvim/plugin/packer_compiled.lua
 
 # Synced by the Claude desktop app, not edited here.
 claude/skills/synced/
+
+# Per-directory Claude Code settings.
+.claude/
