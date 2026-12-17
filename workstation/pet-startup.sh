@@ -176,6 +176,15 @@ setup_home_manager() {
 	as_user "out=\$(nix build --no-link --print-out-paths '$flake#homeConfigurations.$node.activationPackage'); HOME_MANAGER_BACKUP_EXT=backup \$out/activate"
 }
 
+# Rex binds ~/.local/state/rex to the VM's machine ID via machine-owner.
+# A recreated VM gets a new machine ID, so clearing this before linger starts
+# Rex lets the new VM claim the saved sessions and tailnet identity.
+reset_rex_machine_owner() {
+	local home
+	home=$(getent passwd "$PET_USER" | cut -d: -f6)
+	rm -f "$home/.local/state/rex/machine-owner"
+}
+
 # Home configurations bring systemd user units, Rex's server among them (hm.rexServer); linger starts the user
 # manager, and them, at boot without a login. Linger lives in /var/lib/systemd/linger on the root disk, which a
 # rebuild loses, so set it on every boot.
@@ -205,6 +214,7 @@ main() {
 	[ -d "$(getent passwd "$PET_USER" | cut -d: -f6)" ] || mkhomedir_helper "$PET_USER"
 	setup_nix
 	setup_home_manager
+	reset_rex_machine_owner
 	enable_linger
 }
 
