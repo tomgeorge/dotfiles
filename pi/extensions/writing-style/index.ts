@@ -32,7 +32,12 @@ export default function (pi: ExtensionAPI) {
     const texts = ctx.sessionManager.buildContextEntries().flatMap((entry) => {
       if (entry.type !== "message") return [];
       const { message } = entry;
-      if (message.role !== "user" && !(message.role === "toolResult" && message.toolName === "read")) return [];
+      if (
+        message.role !== "user" &&
+        !(message.role === "toolResult" && (message.toolName === "read" || message.toolName === "codemode"))
+      ) {
+        return [];
+      }
       return [JSON.stringify(message.content)];
     });
     const missing = [...new Set(rules.flatMap((r) => r.skills))].filter((skill) => !isLoaded(skill, texts));

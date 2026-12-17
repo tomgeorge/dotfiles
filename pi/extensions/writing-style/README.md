@@ -11,9 +11,9 @@ checked whether they run through `bash` or `shell_job`.
 | Linear issues, comments, documents, and updates | `linear issue create`, `update`, `comment add`, `comment update`; `linear document create`, `update`; `linear project-update create`, `initiative-update create`; `linear api` mutations that create or update those |
 | Docs | write or edit of `.md`, `.markdown`, `.mdx`, `.rst`, `.adoc`, or `.org` files, and `README` or `README.txt` |
 
-A skill counts as loaded once it was read with the read tool or loaded with
-`/skill:<name>`, and stays loaded until compaction drops it. Commits must also
-have a Conventional Commit subject: `type(scope)!: description`.
+A skill counts as loaded once it was read with `read` or `codemode`, or loaded
+with `/skill:<name>`, and stays loaded until compaction drops it. Commits must
+also have a Conventional Commit subject: `type(scope)!: description`.
 
 The block reason names the missing skills, or the bad subject, so the model can
 fix it and retry. Commits that reuse a message, such as `--amend --no-edit`,
