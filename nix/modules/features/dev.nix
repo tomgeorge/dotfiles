@@ -19,7 +19,22 @@
             tag = "v5.3.3";
             hash = "sha256-CY0EifTY0UVc6/FPGVJjEfYEf/8QLsINQmoYYKZYh98=";
           };
-          settings.enabledPlugins."ponytail@ponytail" = true;
+          settings = {
+            enabledPlugins."ponytail@ponytail" = true;
+            # Tell Rex how to resume this Claude session after a server restart
+            # or VM recreate; harmless outside Rex.
+            hooks.SessionStart = [
+              {
+                hooks = [
+                  {
+                    type = "command";
+                    command = "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'";
+                    timeout = 5;
+                  }
+                ];
+              }
+            ];
+          };
         };
       };
 
