@@ -18,6 +18,11 @@ function gate(messages: unknown[]) {
 const skillRead = { role: "toolResult", toolName: "read", content: [{ type: "text", text: "---\nname: writing-clearly-and-concisely\ndescription: x\n---" }] };
 const skillCommand = { role: "user", content: [{ type: "text", text: '<skill name="writing-clearly-and-concisely" location="/s">\nbody\n</skill>' }] };
 const googleRead = { role: "toolResult", toolName: "read", content: [{ type: "text", text: "---\nname: google-style\ndescription: x\n---" }] };
+const codemodeRead = {
+  role: "toolResult",
+  toolName: "codemode",
+  content: [{ type: "text", text: "---\nname: google-style\ndescription: x\n---\n\n---\nname: writing-clearly-and-concisely\ndescription: x\n---" }],
+};
 
 test("other tools and non-committing git pass", () => {
   const call = gate([]);
@@ -34,6 +39,7 @@ test("blocks a commit until the skill is in context; the gate's own reason doesn
   assert.deepEqual(gate([echoed])("bash", `git commit -m "feat: x"`), first);
 
   for (const loaded of [skillRead, skillCommand]) assert.equal(gate([loaded, googleRead])("bash", `git commit -m "feat: x"`), undefined);
+  assert.equal(gate([codemodeRead])("bash", `git commit -m "feat: x"`), undefined);
 });
 
 test("blocks a non-conventional subject; lets an unreadable one through", () => {
