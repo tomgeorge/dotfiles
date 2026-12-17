@@ -100,6 +100,7 @@ in
           "subagent"
           "vi-mode"
           "watch"
+          "writing-style"
         ];
       in
       {
