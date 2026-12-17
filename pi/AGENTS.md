@@ -24,6 +24,7 @@
 - Never commit, push, rebase, or rewrite history unless asked.
 - Never commit secrets or credentials.
 - Commit messages: imperative mood, short subject line, and a body that explains why.
+- Before writing a commit message or opening/editing a PR, read the `google-style` and `writing-clearly-and-concisely` skills and apply them.
 - Create worktrees at `~/git/worktrees/<repo>/<branch>`, with `/` in the branch name replaced by `-`: `git worktree add ~/git/worktrees/dotfiles/feat-go-herdrkit feat/go-herdrkit`.
 
 ## Tickets
@@ -42,13 +43,15 @@ Tickets (Linear, GitHub issues) in a project should read as a short narrative of
 - On Linux, open terminal-browser beside you with `rex split -b "$REX_BLOCK" --focus=false -- terminal-browser open <url>`, not `--split`: its split runs the inner launcher without the wrapper's `LD_LIBRARY_PATH`, so Chromium fails to load.
 
 ## Research
-Use `ketch` for external research: `search` (add `--scrape` for page content), `scrape <url>...`, `code "query" --lang go` for OSS code, and `docs "query" --library /org/repo` for library docs. `ketch <command> --help` has the details.
+Use `ketch` for external research: `search` (add `--scrape` for page content), `scrape <url>...`, `code "query" --lang go` for OSS code, and `docs "query" --library /org/repo` for library docs. `ketch <command> --help` has the details. Where `ketch` isn't installed (the agents VM), use `web_search` and `fetch_content` instead.
 
 ## Long work
 For work likely to take more than one session (a large feature, a migration, a multi-hour investigation), suggest `/execplan` before starting. Its plan under `.agent/plans/` is the source of truth, and work resumes from it after `/handoff`.
 
 ## Delegation
 Start read-only scouts (`agent_spawn` with `scout`) whenever they help. Delegate anything else (other agents, `subagent`, `/crew`) only when I ask for or approve it. Use the model I name; otherwise follow the tool's own rule (`agent_spawn` uses the agent's default, `subagent` lets me pick).
+- Model names I use: astra = `gpt-6.2-astra`, fable = `claude-fable-5-2` (the newest version unless I say otherwise).
+- `agent_spawn` agents settle after one turn and close their pane. For a long interactive conversation, start pi in a split instead: `rex split -b "$REX_BLOCK" --focus=false -- bash -lc 'cd <dir> && exec pi "$(cat brief.md)"'`.
 
 ## Review loop
 When I say "review this well", "do a proper review", or similar, read `~/.pi/agent/prompts/review-loop.md` and follow it.
