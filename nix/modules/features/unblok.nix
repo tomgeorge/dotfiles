@@ -2,7 +2,33 @@
   flake.modules = {
     # The unblok workstation: only what unblok shells out to. pi comes from hm.pi.
     homeManager.unblok =
-      { config, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        goCacheTrim = pkgs.writeShellApplication {
+          name = "unblok-go-cache-trim";
+          runtimeInputs = [ pkgs.coreutils ];
+          text = ''
+            min_free_kb=$((25 * 1024 * 1024))
+            free_kb=$(df --output=avail -k "$HOME" | tail -n 1 | tr -d ' ')
+            if [ "$free_kb" -ge "$min_free_kb" ]; then
+              echo "$((free_kb / 1024 / 1024))G free; keeping the Go build cache"
+              exit 0
+            fi
+            cache="''${GOCACHE:-$HOME/.cache/go-build}"
+            [ -d "$cache" ] || {
+              echo "no Go build cache at $cache"
+              exit 0
+            }
+            echo "$((free_kb / 1024 / 1024))G free; removing $cache ($(du -sh "$cache" | cut -f1))"
+            rm -rf "$cache"
+          '';
+        };
+      in
       {
         # No signing: there's no GPG key on that machine.
         programs.git = {
@@ -46,21 +72,7 @@
           Unit.Description = "Drop Go's build cache when /home is low on space";
           Service = {
             Type = "oneshot";
-            ExecStart = toString (
-              pkgs.writeShellScript "unblok-go-cache-trim" ''
-                set -eu
-                min_free_kb=$((25 * 1024 * 1024))
-                free_kb=$(${pkgs.coreutils}/bin/df --output=avail -k "$HOME" | ${pkgs.coreutils}/bin/tail -n 1 | ${pkgs.coreutils}/bin/tr -d ' ')
-                if [ "$free_kb" -ge "$min_free_kb" ]; then
-                  echo "$((free_kb / 1024 / 1024))G free; keeping the Go build cache"
-                  exit 0
-                fi
-                cache="''${GOCACHE:-$HOME/.cache/go-build}"
-                [ -d "$cache" ] || { echo "no Go build cache at $cache"; exit 0; }
-                echo "$((free_kb / 1024 / 1024))G free; removing $cache ($(${pkgs.coreutils}/bin/du -sh "$cache" | ${pkgs.coreutils}/bin/cut -f1))"
-                ${pkgs.coreutils}/bin/rm -rf "$cache"
-              ''
-            );
+            ExecStart = lib.getExe goCacheTrim;
           };
         };
         systemd.user.timers.unblok-go-cache-trim = {

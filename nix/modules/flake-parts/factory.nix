@@ -1,8 +1,10 @@
-{ lib, ... }:
+{ lib, flake-parts-lib, ... }:
 
 {
-  options.flake.factory = lib.mkOption {
-    type = lib.types.attrsOf lib.types.unspecified;
-    default = { };
+  options.flake = flake-parts-lib.mkSubmoduleOptions {
+    factory = lib.mkOption {
+      type = lib.types.lazyAttrsOf lib.types.raw;
+      default = { };
+    };
   };
 }

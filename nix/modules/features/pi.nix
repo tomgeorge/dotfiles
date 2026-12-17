@@ -1,32 +1,36 @@
-{ ... }:
+{ inputs, ... }:
 
 let
   # MCP servers both Macs use. hey comes from the user's nix profile.
-  sharedMcpServers = config: {
-    hey = {
-      command = "${config.home.profileDirectory}/bin/hey";
-      args = [
-        "mcp"
-        "--read-only"
-        "--domains"
-        "threads,search,boxes"
-      ];
-      env.HEY_NONINTERACTIVE = "1";
+  sharedMcpModule =
+    { config, ... }:
+    {
+      pi.mcpServers = {
+        hey = {
+          command = "${config.home.profileDirectory}/bin/hey";
+          args = [
+            "mcp"
+            "--read-only"
+            "--domains"
+            "threads,search,boxes"
+          ];
+          env.HEY_NONINTERACTIVE = "1";
+        };
+        hey-triage = {
+          command = "${config.home.profileDirectory}/bin/hey";
+          args = [
+            "mcp"
+            "--domains"
+            "contacts"
+          ];
+          env.HEY_NONINTERACTIVE = "1";
+        };
+        todoist.url = "https://ai.todoist.net/mcp";
+        # Fantastical's bundled helper. Servers that read its database directly
+        # are blocked by macOS's protection of other apps' group containers.
+        fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
+      };
     };
-    hey-triage = {
-      command = "${config.home.profileDirectory}/bin/hey";
-      args = [
-        "mcp"
-        "--domains"
-        "contacts"
-      ];
-      env.HEY_NONINTERACTIVE = "1";
-    };
-    todoist.url = "https://ai.todoist.net/mcp";
-    # Fantastical's bundled helper. Servers that read its database directly
-    # are blocked by macOS's protection of other apps' group containers.
-    fantastical.command = "/Applications/Fantastical.app/Contents/Helpers/FantasticalMCP.app/Contents/MacOS/FantasticalMCP";
-  };
 in
 {
   flake.modules.homeManager = {
@@ -111,6 +115,7 @@ in
         };
         options.pi.skills = lib.mkOption {
           type = lib.types.listOf lib.types.str;
+          default = [ ];
           description = "Skills under agents/skills to link into ~/.claude/skills and ~/.pi/agent/skills. Definitions from several modules add up.";
         };
         options.pi.liveLinks = lib.mkOption {
@@ -206,7 +211,7 @@ in
           (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
             let
               skill = "${
-                pkgs.callPackage ../../pkgs/terminal-browser.nix { }
+                inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.terminal-browser
               }/share/terminal-browser/skills/default/terminal-browser";
             in
             {
@@ -221,7 +226,8 @@ in
     piPersonal =
       { config, ... }:
       {
-        pi.mcpServers = sharedMcpServers config // {
+        imports = [ sharedMcpModule ];
+        pi.mcpServers = {
           # Claude Desktop's Notes extension, which the weekly-review skill was
           # written against; it exists only while Claude Desktop has it installed.
           apple-notes = {
@@ -241,25 +247,24 @@ in
         };
       };
 
-    piWork =
-      { config, ... }:
-      {
-        # Helpers on Gemini and Codex for work tasks; not on personal machines.
-        pi.skills = [ "neon-dispatch" ];
-        pi.mcpServers = sharedMcpServers config // {
-          slack = {
-            url = "https://mcp.slack.com/mcp";
-            description = "Search and read Slack messages, threads, channels, canvases, and users";
-            oauth = {
-              clientId = "2308507492912.12258429359652";
-              callbackUrl = "http://localhost:53682/callback";
-            };
-          };
-          glean = {
-            url = "https://chainguard-be.glean.com/mcp/default";
-            description = "Search Chainguard's internal docs, wikis, tickets, and other company knowledge";
+    piWork = {
+      imports = [ sharedMcpModule ];
+      # Helpers on Gemini and Codex for work tasks; not on personal machines.
+      pi.skills = [ "neon-dispatch" ];
+      pi.mcpServers = {
+        slack = {
+          url = "https://mcp.slack.com/mcp";
+          description = "Search and read Slack messages, threads, channels, canvases, and users";
+          oauth = {
+            clientId = "2308507492912.12258429359652";
+            callbackUrl = "http://localhost:53682/callback";
           };
         };
+        glean = {
+          url = "https://chainguard-be.glean.com/mcp/default";
+          description = "Search Chainguard's internal docs, wikis, tickets, and other company knowledge";
+        };
       };
+    };
   };
 }

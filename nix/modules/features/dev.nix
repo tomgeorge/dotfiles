@@ -1,4 +1,4 @@
-{ lib, inputs, ... }:
+{ inputs, ... }:
 
 {
   flake.modules = {
@@ -24,10 +24,15 @@
       };
 
     homeManager.dev =
-      { config, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         inherit (config.user) userFullName userEmail gpgKeyId;
-        hasGpgKey = gpgKeyId != "";
+        hasGpgKey = gpgKeyId != null;
         # ketch 0.14.0's tests isolate config via XDG_CONFIG_HOME, which Go
         # ignores on macOS, so they write to the read-only sandbox $HOME and
         # fail. The binary itself is fine. Drop once nixpkgs fixes the package.
@@ -107,7 +112,6 @@
         home.packages = with pkgs; [
           agent-browser
           bat
-          llm.claude-code
           llm.codex
           coreutils
           # GNU sed: agents write `sed -i` GNU-style, and macOS's /usr/bin/sed is BSD.
@@ -178,7 +182,7 @@
 
         home.packages = [
           # incident.io CLI; not in nixpkgs.
-          (pkgs.callPackage ../../pkgs/inc.nix { })
+          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.inc
         ];
 
         # Self-updating installers (axel) land here.

@@ -80,11 +80,7 @@ mv "$tmp" "$pkg"
 # Build from the working tree (not the flake's git snapshot) so the edits
 # count, with the nixpkgs the system config uses.
 echo "building dinky $version..."
-nix build --no-link --print-out-paths --impure --expr "
-  let
-    flake = builtins.getFlake \"path:$flake_dir\";
-    pkgs = import flake.inputs.nixpkgs { system = builtins.currentSystem; };
-  in pkgs.callPackage $pkg { }"
+nix build --no-link --print-out-paths "path:$flake_dir#dinky"
 trap - ERR
 
 echo "dinky.nix -> $version (${rev:0:7}); review with: git diff ${pkg#"$PWD/"}"

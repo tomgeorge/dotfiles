@@ -7,8 +7,8 @@ let
       userFullName = lib.mkOption { type = lib.types.str; };
       userEmail = lib.mkOption { type = lib.types.str; };
       gpgKeyId = lib.mkOption {
-        type = lib.types.str;
-        default = "";
+        type = lib.types.nullOr lib.types.str;
+        default = null;
       };
     };
   };

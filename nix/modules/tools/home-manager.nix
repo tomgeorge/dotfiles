@@ -6,6 +6,7 @@ let
       useGlobalPkgs = true;
       useUserPackages = true;
       backupFileExtension = "backup";
+      sharedModules = [ inputs.self.modules.homeManager.userOptions ];
     };
   };
 in

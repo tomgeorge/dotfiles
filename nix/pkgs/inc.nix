@@ -13,7 +13,7 @@ buildGoModule (finalAttrs: {
   src = fetchFromGitHub {
     owner = "incident-io";
     repo = "inc";
-    rev = "v${finalAttrs.version}";
+    tag = "v${finalAttrs.version}";
     hash = "sha256-MKiCXtfKxk7blDhczEPNOfmjnBPYCdziCODByu/IoR4=";
   };
 
@@ -22,7 +22,6 @@ buildGoModule (finalAttrs: {
   env.CGO_ENABLED = 0;
 
   ldflags = [
-    "-s"
     "-w"
     "-X github.com/incident-io/inc/cmd.version=${finalAttrs.version}"
   ];

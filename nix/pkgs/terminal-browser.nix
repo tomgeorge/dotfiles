@@ -8,9 +8,9 @@ let
   # Rewritten by update-terminal-browser.sh.
   version = "0.16.3";
   channel = "stable";
-  sha256 = {
-    aarch64-darwin = "42e894a411f54ca9a55237f6c654c9c7a90f45966ff74d4d9b36ae0d608dbe87";
-    x86_64-darwin = "e867238ff3c4717ea129a2af996dfbbf8d2783bb593d72779b158feac68bfb24";
+  hashes = {
+    aarch64-darwin = "sha256-QuiUpBH1TKmlUjf2xlTJx6kPRZZv901NmzauDWCNvoc=";
+    x86_64-darwin = "sha256-6Gcjj/PEcX6hKaKvmW37v40ng7tZPXJ3mxWP6saL+yQ=";
   };
   target =
     {
@@ -26,7 +26,7 @@ stdenvNoCC.mkDerivation {
 
   src = fetchurl {
     url = "https://terminal-browser.sh/install/dl/${channel}/v${version}/terminal-browser-${target}.tar.gz";
-    sha256 = sha256.${stdenvNoCC.hostPlatform.system};
+    hash = hashes.${stdenvNoCC.hostPlatform.system};
   };
 
   dontConfigure = true;
@@ -52,7 +52,7 @@ stdenvNoCC.mkDerivation {
     description = "A real browser inside your terminal";
     homepage = "https://terminal-browser.com";
     license = lib.licenses.mit;
-    platforms = lib.attrNames sha256;
+    platforms = lib.attrNames hashes;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     mainProgram = "terminal-browser";
   };
