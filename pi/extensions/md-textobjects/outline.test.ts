@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { expand, first, flatten, shrink, step, type Cursor, type Entry } from "./cursor.ts";
+import { expand, first, flatten, moves, shrink, step, type Cursor, type Entry } from "./cursor.ts";
 import { outline, textOf, type Lex, type Node } from "./outline.ts";
 import { testMarked } from "./test-marked.ts";
 
@@ -174,4 +174,13 @@ test("j/k skips a node's own descendants and ancestors", () => {
   assert.ok(t(step(es, findIn("list", "1."), 1)).startsWith("| Key"), "from the list to the table, past its paragraphs");
   assert.equal(t(step(es, findIn("paragraph", "First item, first"), 1)), "First item, second paragraph.");
   assert.equal(t(step(es, findIn("cell", "Value"), 1)), "a");
+});
+
+test("moves reports where each key would go", () => {
+  const item = find("item", "- notes");
+  const m = moves(entries, item);
+  assert.equal(m.out && text(at(m.out)), text(root.children[1].children[2]), "out to the list");
+  assert.equal(m.in && text(at(m.in)), "notes.txt: blocked.");
+  assert.equal(m.next && text(at(m.next)), "- config.yaml: allowed.");
+  assert.equal(m.prev, undefined, "the first item has no previous item");
 });

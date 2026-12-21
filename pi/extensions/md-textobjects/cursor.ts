@@ -104,3 +104,16 @@ export function shrink(entries: readonly Entry[], cursor: Cursor): Cursor {
 function sameSpan(a: Node, b: Node): boolean {
   return a.start === b.start && a.end === b.end;
 }
+
+export type Move = "out" | "in" | "next" | "prev";
+
+/** Where each move goes from here, or undefined where it would stay put. */
+export function moves(entries: readonly Entry[], cursor: Cursor): Record<Move, Cursor | undefined> {
+  const to = (next: Cursor) => (next.at === cursor.at ? undefined : next);
+  return {
+    out: to(expand(entries, cursor)),
+    in: to(shrink(entries, cursor)),
+    next: to(step(entries, cursor, 1)),
+    prev: to(step(entries, cursor, -1)),
+  };
+}

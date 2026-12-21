@@ -12,7 +12,7 @@ or from an extension, and the only outside dependency is `marked`'s types.
 | File | What |
 |---|---|
 | `outline.ts` | `outline(src, lex)` builds the tree. `textOf(src, node)` gives the text a node stands for. |
-| `cursor.ts` | `flatten` the tree, then `first`, `step`, `expand`, and `shrink` move a cursor over it. |
+| `cursor.ts` | `flatten` the tree, then `first`, `step`, `expand`, and `shrink` move a cursor over it. `moves` says where each move would go. |
 | `highlight.ts` | `highlight(src, span, mark)` wraps a span in marks and keeps the Markdown's structure. |
 | `quote.ts` | `asQuote(text, draft)` turns a selection into a `>` quote to paste into a draft. |
 | `table.ts` | Table cells and separator rows, shared by the outline and the highlight. |

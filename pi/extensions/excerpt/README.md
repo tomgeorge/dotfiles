@@ -10,7 +10,9 @@ SPC r           # vi-mode leader, from NORMAL mode
 ```
 
 The selection is highlighted in the transcript, and the transcript scrolls to
-keep it in view. While you pick, a key bar replaces the editor:
+keep it in view. While you pick, a key bar replaces the editor. It shows the
+reply's whole tree of node types, 13 rows at a time around the selection. The
+selection is marked with ▶, and each key appears beside the row it would move to:
 
 | Key | Action |
 |---|---|
