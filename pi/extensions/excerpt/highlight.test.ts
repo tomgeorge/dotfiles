@@ -8,6 +8,11 @@ const mark = (src: string, part: string) => {
   return highlight(src, { start, end: start + part.length }, MARK);
 };
 
+test("keeps emphasis delimiters outside the mark", () => {
+  assert.equal(mark("x _Italic opens_ y", "_Italic opens_ y"), "x _[Italic opens_ y]");
+  assert.equal(mark("**Bold**", "**Bold**"), "**[Bold]**");
+});
+
 test("wraps a sentence inside a line", () => {
   assert.equal(mark("One. Two. Three.", "Two."), "One. [Two.] Three.");
 });
@@ -16,17 +21,53 @@ test("wraps each line of a multi-line span on its own", () => {
   assert.equal(mark("a b\nc d\ne f", "b\nc d\ne"), "a [b]\n[c d]\n[e] f");
 });
 
-test("keeps list markers, headings, quotes, and table pipes outside the mark", () => {
+test("keeps list markers, headings, and quote markers outside the mark", () => {
   assert.equal(mark("- item one\n- item two", "- item two"), "- item one\n- [item two]");
   assert.equal(mark("1. first", "1. first"), "1. [first]");
   assert.equal(mark("## Title", "## Title"), "## [Title]");
   assert.equal(mark("> quoted", "> quoted"), "> [quoted]");
-  assert.equal(mark("| a | b |", "| a | b |"), "| [a | b |]");
+  // Without a separator row this line is a paragraph, not a table.
+  assert.equal(mark("| a | b |", "| a | b |"), "[| a | b |]");
 });
 
-test("leaves fences and table separators untouched", () => {
+test("marks table cells one by one and leaves fences and separators untouched", () => {
   const code = "```bash\nx=1\n```";
   assert.equal(mark(code, code), "```bash\n[x=1]\n```");
   const table = "| a |\n|---|\n| b |";
-  assert.equal(mark(table, table), "| [a |]\n|---|\n| [b |]");
+  assert.equal(mark(table, table), "| [a] |\n|---|\n| [b] |");
+});
+
+// Property: highlighting any node must not change how marked reads the Markdown.
+// Rendered to HTML with the mark codes removed, it matches the original.
+test("highlighting any node keeps the Markdown structure", async () => {
+  const { piMarked } = await import("./pi-marked.ts");
+  const { outline } = await import("./outline.ts");
+  const { flatten } = await import("./cursor.ts");
+  const Marked = await piMarked();
+  const ANSI = { on: "\x1b[7m", off: "\x1b[27m" };
+  const html = (md: string) => new Marked().parse(md, { async: false }).replaceAll(ANSI.on, "").replaceAll(ANSI.off, "");
+  const src = [
+    "## Results with **bold**",
+    "",
+    "This has **bold text**, some _italic words_, *more italics*, and `inline code`. **Bold opens** a sentence. A snake_case_name and ~~struck~~ text end _here_.",
+    "",
+    "| Tool | Exit code | Meaning |",
+    "|------|-----------|---------|",
+    "| grep | 1 | **No** matches |",
+    "| diff | 1 | Files _differ_ |",
+    "",
+    "> A quote with **bold** inside. _Italic opens_ the second.",
+    "",
+    "- An item with _italics_. And `code` here.",
+    "- **Bold item**.",
+    "",
+    "```bash",
+    "x=1 # **not bold**",
+    "```",
+  ].join("\n");
+  const expected = html(src);
+  const broken = flatten(outline(src, (s) => new Marked().lexer(s)))
+    .filter(({ node }) => html(highlight(src, node, ANSI)) !== expected)
+    .map(({ node }) => `${node.kind}: ${src.slice(node.start, node.end).slice(0, 60)}`);
+  assert.deepEqual(broken, []);
 });

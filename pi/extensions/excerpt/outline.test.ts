@@ -1,20 +1,8 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { expand, first, flatten, shrink, step, type Cursor, type Entry } from "./cursor.ts";
 import { outline, textOf, type Lex, type Node } from "./outline.ts";
-
-// Pi's packages only resolve inside Pi, so load the marked that pi-tui re-exports
-// from the pi on PATH, as test-support/typecheck.sh does.
-async function piLexer(): Promise<Lex> {
-  const bin = realpathSync(execFileSync("sh", ["-c", "command -v pi"], { encoding: "utf8" }).trim());
-  const marked = join(dirname(dirname(bin)), "lib/node_modules/pi-monorepo/node_modules/marked/lib/marked.esm.js");
-  const { Marked } = await import(pathToFileURL(marked).href);
-  return (src) => new Marked().lexer(src);
-}
+import { piMarked } from "./pi-marked.ts";
 
 const SRC = `Intro paragraph. It has, e.g. an abbreviation. Third!
 
@@ -45,7 +33,8 @@ Text.
 > Green tea. Black tea.
 `;
 
-const lex = await piLexer();
+const Marked = await piMarked();
+const lex: Lex = (src) => new Marked().lexer(src);
 const root = outline(SRC, lex);
 const entries = flatten(root);
 const text = (n: Node) => textOf(SRC, n);
