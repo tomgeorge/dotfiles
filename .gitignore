@@ -9,3 +9,6 @@ claude/skills/synced/
 
 # Per-directory Claude Code settings.
 .claude/
+
+# Holds work material; kept local, linked on Macs through pi.skills.
+agents/skills/arts-artifact/
