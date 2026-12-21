@@ -1,0 +1,67 @@
+# cgw configuration. Keys are named after the command line flags, and the command
+# line always wins.
+#
+#   built-in  <  [defaults]  <  [pets] | [custom]  <  [node.<name>]  <  flags
+
+# Saves a gcloud subprocess on every command, which is most of the time a
+# read-only command spends.
+account = "thomas.george@chainguard.dev"
+project = "chainguard-workstations"
+# user-prefix = "..."   # override the resource-naming prefix (default: account's
+                        # local part). Needed only if account is long enough that
+                        # cg work start refuses to run -- a short, stable scheme
+                        # works well, e.g. first initial + last name. Must be 22
+                        # characters or fewer.
+# access = "iap"        # how this machine reaches a node: iap always tunnels
+                        # through IAP, which every workstation firewall requires;
+                        # auto tunnels only a node with no external IP; direct
+                        # never does
+
+[defaults]              # every node
+zone = "us-east5-b"
+# network = "work-v2"   # a custom-mode VPC instead of the default network, and
+# subnet = "work-v2-us-central1"   # its subnet in the zone's region
+# no-address = true     # never an external IP; false always gives one. Unset,
+                        # a node goes without exactly when a Cloud NAT in its
+                        # region gives it egress
+
+[pets]                  # work-amd64 and work-arm64
+size = "standard"       # size is architecture-aware; instance-type is not, so pin
+                        # that per pet below instead of here
+lifetime = "0"          # the 120 day maximum
+# home = "500GB"
+# Nix store, home-manager and the Rex service; see ~/git/dotfiles/.agent/plans/workstation-nix.md
+script = "~/git/dotfiles/workstation/pet-startup.sh"
+
+[custom]                # everything cstart makes
+# size = "standard"
+# lifetime = "12h"
+# retry-zones = "us"    # sweep the continent when a zone is full
+
+[node.work-amd64]       # one node, pet or not
+# instance-type = "n4-standard-8"
+# cpu-platform = "granite-rapids"   # pin a generation where a family has more than one (N1, N2, N2D, C4, M1)
+# workspaces = []       # empty by default; list the local dirs you want copied
+                        # on connect, each SRC[:DEST]
+# ssh-config = """
+# LocalForward 127.1.1.1:9000 localhost:9000
+# # mcp oauth callback
+# LocalForward 3118 localhost:3118
+# """
+
+[node.work-arm64]
+# instance-type = "n4a-standard-8"
+
+[node.unblok]
+zone = "us-east5-b"
+size = "standard"
+lifetime = "0"
+home = "attach:thomas-george-cgw-unblok-home"
+script = "~/git/dotfiles/workstation/pet-startup.sh"
+
+[node.agents]
+zone = "us-east4-a"
+instance-type = "n2-standard-16"
+lifetime = "0"
+home = "attach:thomas-george-cgw-agents-home"
+script = "~/git/dotfiles/workstation/pet-startup.sh"

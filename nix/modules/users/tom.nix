@@ -65,6 +65,14 @@ in
         hm.devWork
         hm.piWork
         hm.rexApp
+        (
+          { config, ... }:
+          {
+            # Keep writable so `cg work` or manual tweaks edit the repo copy directly.
+            xdg.configFile."cgw/config.toml".source =
+              config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/git/dotfiles/workstation/cgw.toml";
+          }
+        )
       ];
       homeManager.tom-workstation.imports = [
         hm.headless
