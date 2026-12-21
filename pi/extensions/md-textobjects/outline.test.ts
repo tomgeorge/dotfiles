@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { expand, first, flatten, shrink, step, type Cursor, type Entry } from "./cursor.ts";
 import { outline, textOf, type Lex, type Node } from "./outline.ts";
-import { piMarked } from "./pi-marked.ts";
+import { testMarked } from "./test-marked.ts";
 
 const SRC = `Intro paragraph. It has, e.g. an abbreviation. Third!
 
@@ -33,7 +33,7 @@ Text.
 > Green tea. Black tea.
 `;
 
-const Marked = await piMarked();
+const Marked = await testMarked();
 const lex: Lex = (src) => new Marked().lexer(src);
 const root = outline(SRC, lex);
 const entries = flatten(root);

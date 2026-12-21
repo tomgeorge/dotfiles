@@ -2,8 +2,8 @@
 // is drawn in the transcript; the bar only owns the keys and names what's selected.
 
 import { truncateToWidth } from "@earendil-works/pi-tui";
-import { expand, first, shrink, step, type Cursor, type Entry } from "./cursor.ts";
-import type { Node } from "./outline.ts";
+import { expand, first, shrink, step, type Cursor, type Entry } from "../md-textobjects/cursor.ts";
+import type { Node } from "../md-textobjects/outline.ts";
 
 export type Picked = { action: "quote" | "copy"; node: Node } | undefined;
 

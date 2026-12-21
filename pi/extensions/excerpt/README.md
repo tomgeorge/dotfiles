@@ -32,9 +32,10 @@ At sentence level, `j` and `k` also stop on table rows and code lines, so moving
 sentence by sentence doesn't skip them. At other levels, `j` moves past the
 selected node's contents: from a list, it goes to the block after the list.
 
-The tree comes from the reply's Markdown source. Blocks come from the `marked`
-lexer that pi-tui re-exports, and sentences come from `Intl.Segmenter`. A
-Markdown transformer draws the highlight by wrapping the selected span in
+The tree, the moves, the highlight, and the quote come from
+[`md-textobjects`](../md-textobjects/README.md), which knows nothing about Pi.
+This extension adds the Pi side: the command and leader key, the key bar, and a
+Markdown transformer that draws the highlight by wrapping the selected span in
 inverse video.
 
 Pi has no API to re-render one message or to scroll the transcript, so
@@ -42,4 +43,4 @@ Pi has no API to re-render one message or to scroll the transcript, so
 TUI for its scroll view. If a Pi upgrade breaks either lookup, picking still
 works, but it re-renders the whole transcript and doesn't scroll.
 
-Checks: `node --test pi/extensions/excerpt/*.test.ts`
+Checks: `node --test pi/extensions/excerpt/*.test.ts pi/extensions/md-textobjects/*.test.ts`
