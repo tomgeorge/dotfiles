@@ -115,3 +115,24 @@ test("block quotes and list items hold blocks of their own, like tree-sitter's",
     ] },
   ]);
 });
+
+test("an empty list item doesn't send the outline into endless recursion", () => {
+  const tree = outline("- a\n-", lex);
+  assert.deepEqual(tree.children[0].children.map((n) => n.kind), ["item", "item"]);
+});
+
+test("an unclosed code fence keeps its last line", () => {
+  const src = "```\na\nb";
+  assert.deepEqual(outline(src, lex).children[0].children.map((n) => textOf(src, n)), ["a", "b"]);
+});
+
+test("a table row of dashes is data, not a second separator", () => {
+  const src = "| a | b |\n|---|---|\n| - | - |";
+  assert.deepEqual(outline(src, lex).children[0].children.map((n) => textOf(src, n)), ["| a | b |", "| - | - |"]);
+});
+
+test("a list item whose content starts on the next line keeps it", () => {
+  const src = "-\n  foo";
+  const [item] = outline(src, lex).children[0].children;
+  assert.deepEqual(item.children.map((n) => textOf(src, n)), ["foo"]);
+});

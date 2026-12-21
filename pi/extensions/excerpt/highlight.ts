@@ -1,4 +1,4 @@
-import { cells, TABLE_SEPARATOR } from "./table.ts";
+import { cells, closesFence, FENCE, LIST_MARKER, QUOTE_MARKER, TABLE_SEPARATOR } from "./syntax.ts";
 
 // Marks a span of Markdown with terminal styling while keeping it the same
 // Markdown: each line is wrapped on its own, after any list marker, heading
@@ -17,15 +17,13 @@ export interface Mark {
   readonly off: string;
 }
 
-const PREFIX = /^\s*(?:(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?|#{1,6}\s+|>\s?)*/;
+// The syntax that starts a line of prose: list markers, heading hashes, and quote markers.
+const PREFIX = new RegExp(String.raw`^\s*(?:${LIST_MARKER}|#{1,6}\s+|${QUOTE_MARKER})*`);
 const prefixLength = (line: string) => PREFIX.exec(line)?.[0].length ?? 0;
 // A code line's prefix is only its container's: quote markers and indentation.
 // "# " or "- " there is code.
-const CODE_PREFIX = /^\s*(?:>\s?)*\s*/;
+const CODE_PREFIX = new RegExp(String.raw`^\s*(?:${QUOTE_MARKER})*\s*`);
 const codePrefixLength = (line: string) => CODE_PREFIX.exec(line)?.[0].length ?? 0;
-// A fence line, inside any quote markers and indentation: its run of
-// backticks or tildes, then the info string (the language).
-const FENCE = /^\s*(?:>\s?)*\s*(`{3,}|~{3,})(.*)$/;
 // A mark ends in a letter ("\x1b[7m"); next to one of these it would change
 // whether the delimiter opens or closes, as in "_italic_".
 const DELIMITERS = "*_~`";
@@ -34,21 +32,14 @@ export function highlight(src: string, sel: Span, mark: Mark): string {
   const lines = src.split("\n");
   const fences = fenceOpenings(lines);
   const tableRows = tableLines(lines, fences);
-  const plainFences = new Set<number>();
-  let start = 0;
+  const starts = lineStarts(lines);
   const marked = lines.map((line, i) => {
-    const lineStart = start;
-    start += line.length + 1;
-    const from = Math.max(sel.start, lineStart) - lineStart;
-    const to = Math.min(sel.end, lineStart + line.length) - lineStart;
+    const from = Math.max(sel.start, starts[i]) - starts[i];
+    const to = Math.min(sel.end, starts[i] + line.length) - starts[i];
     if (from >= to) return line;
-    const fence = fences[i];
-    if (fence !== undefined) {
+    if (fences[i] !== undefined) {
       // A code line: everything after its container prefix is code, delimiters included.
-      const span = clip({ start: codePrefixLength(line), end: line.length }, from, to);
-      if (span.start >= span.end) return line;
-      plainFences.add(fence);
-      return wrapSpans(line, [span], mark);
+      return wrapSpans(line, [clip({ start: codePrefixLength(line), end: line.length }, from, to)], mark);
     }
     // Syntax checks look past the line's quote and list markers, so they hold inside containers.
     const prefix = prefixLength(line);
@@ -59,7 +50,19 @@ export function highlight(src: string, sel: Span, mark: Mark): string {
       : [clip({ start: prefix, end: line.length }, from, to)];
     return wrapSpans(line, spans.map((s) => insideDelimiters(line, s)), mark);
   });
-  return marked.map((line, i) => (plainFences.has(i) ? withoutLanguage(line) : line)).join("\n");
+  // The opening fences of code blocks with a marked line.
+  const plain = new Set(lines.flatMap((line, i) => (marked[i] !== line && fences[i] !== undefined ? [fences[i]] : [])));
+  return marked.map((line, i) => (plain.has(i) ? withoutLanguage(line) : line)).join("\n");
+}
+
+function lineStarts(lines: readonly string[]): number[] {
+  const starts: number[] = [];
+  let start = 0;
+  for (const line of lines) {
+    starts.push(start);
+    start += line.length + 1;
+  }
+  return starts;
 }
 
 /**
@@ -69,16 +72,16 @@ export function highlight(src: string, sel: Span, mark: Mark): string {
 function fenceOpenings(lines: readonly string[]): (number | undefined)[] {
   const openings: (number | undefined)[] = [];
   let open: { at: number; run: string } | undefined;
-  lines.forEach((line, i) => {
-    const fence = FENCE.exec(line);
+  for (const [i, line] of lines.entries()) {
     if (!open) {
+      const fence = FENCE.exec(line);
       if (fence) open = { at: i, run: fence[1] };
-    } else if (fence && fence[1][0] === open.run[0] && fence[1].length >= open.run.length && !fence[2].trim()) {
+    } else if (closesFence(line, open.run)) {
       open = undefined;
     } else {
       openings[i] = open.at;
     }
-  });
+  }
   return openings;
 }
 

@@ -19,6 +19,6 @@ test("finds the line when a parent pads it", () => {
   assert.equal(markedRow(["a", `\x1b[48m ${reply[0]} \x1b[49m`], reply, ON), 1);
 });
 
-test("returns -1 without a marked reply line", () => {
-  assert.equal(markedRow([`${ON}x`], ["plain"], ON), -1);
+test("finds nothing without a marked reply line", () => {
+  assert.equal(markedRow([`${ON}x`], ["plain"], ON), undefined);
 });

@@ -6,28 +6,28 @@ import { truncateToWidth } from "@earendil-works/pi-tui";
 import { first, moves, type Cursor, type Entry, type Move } from "./cursor.ts";
 import type { Node } from "./outline.ts";
 
-export type Picked = { action: "quote" | "copy"; node: Node } | undefined;
+export type Picked = { readonly action: "quote" | "copy"; readonly node: Node } | undefined;
 
-type Paint = { accent(s: string): string; dim(s: string): string };
+type Paint = { readonly accent: (s: string) => string; readonly dim: (s: string) => string };
 type KeyId = "tui.select.up" | "tui.select.down" | "tui.select.confirm" | "tui.select.cancel";
-type Keys = { matches(data: string, id: KeyId): boolean };
+type Keys = { readonly matches: (data: string, id: KeyId) => boolean };
 
 export interface BarOptions {
-  entries: readonly Entry[];
-  paint: Paint;
-  keys: Keys;
+  readonly entries: readonly Entry[];
+  readonly paint: Paint;
+  readonly keys: Keys;
   /** Draws the selection; called once at the start and after every move. */
   select(node: Node): void;
   /** Ends picking with the chosen node, or undefined on cancel. */
   done(picked: Picked): void;
 }
 
-// The keys for each move, in the order the bar lists them.
-const MOVE_KEYS: readonly { move: Move; key: string; keys: readonly string[]; id?: KeyId }[] = [
-  { move: "out", key: "h", keys: ["h", "+"] },
-  { move: "in", key: "l", keys: ["l", "-"] },
-  { move: "next", key: "j", keys: ["j"], id: "tui.select.down" },
-  { move: "prev", key: "k", keys: ["k"], id: "tui.select.up" },
+// The keys for each move; the first is the one the bar shows.
+const MOVE_KEYS: readonly { readonly move: Move; readonly keys: readonly [string, ...string[]]; readonly id?: KeyId }[] = [
+  { move: "out", keys: ["h", "+"] },
+  { move: "in", keys: ["l", "-"] },
+  { move: "next", keys: ["j"], id: "tui.select.down" },
+  { move: "prev", keys: ["k"], id: "tui.select.up" },
 ];
 const HINT = " hjkl move · y copy · ⏎ quote · esc";
 // A taller tree shows this many rows around the selection, so the bar stays short.
@@ -47,7 +47,7 @@ export function barComponent(o: BarOptions) {
   return {
     render(width: number): string[] {
       const fit = (s: string) => truncateToWidth(s, width);
-      return [o.paint.dim("─".repeat(width)), ...window(o, rows, cursor), o.paint.dim(HINT)].map(fit);
+      return [o.paint.dim("─".repeat(width)), ...visibleRows(o, rows, cursor), o.paint.dim(HINT)].map(fit);
     },
     handleInput(data: string) {
       const bound = MOVE_KEYS.find(({ keys, id }) => keys.includes(data) || (id !== undefined && o.keys.matches(data, id)));
@@ -81,26 +81,26 @@ export function treeRows(entries: readonly Entry[]): string[] {
  * the row it moves to. Where rows are cut off, a "…" row carries the keys that
  * move past it.
  */
-function window(o: BarOptions, rows: readonly string[], cursor: Cursor): string[] {
+function visibleRows({ entries, paint }: Pick<BarOptions, "entries" | "paint">, rows: readonly string[], cursor: Cursor): string[] {
   const at = cursor.at;
   const start = Math.max(0, Math.min(at - Math.floor(MAX_TREE_ROWS / 2), rows.length - MAX_TREE_ROWS));
   const end = Math.min(rows.length, start + MAX_TREE_ROWS);
   const cutAbove = start > 0;
   const cutBelow = end < rows.length;
-  const targets = moves(o.entries, cursor);
+  const targets = moves(entries, cursor);
   // Keys whose target row satisfies `where`, so one row can carry several.
   const keys = (where: (row: number) => boolean) =>
-    MOVE_KEYS.flatMap(({ move, key }) => {
+    MOVE_KEYS.flatMap(({ move, keys: [key] }) => {
       const to = targets[move]?.at;
       return to !== undefined && where(to) ? [key] : [];
     }).join("");
-  const gutter = (k: string) => (k ? `${o.paint.accent(k)}${" ".repeat(Math.max(1, 2 - k.length))}` : "  ");
+  const gutter = (k: string) => (k ? `${paint.accent(k)}${" ".repeat(Math.max(1, 2 - k.length))}` : "  ");
   return rows.slice(start, end).map((row, k) => {
     const i = start + k;
     // A cut-off row stands for everything beyond it, its own row included.
-    if (k === 0 && cutAbove) return `${gutter(keys((t) => t <= i))}${o.paint.dim("…")}`;
-    if (i === end - 1 && cutBelow) return `${gutter(keys((t) => t >= i))}${o.paint.dim("…")}`;
-    if (i === at) return o.paint.accent(`▶ ${row}`);
+    if (k === 0 && cutAbove) return `${gutter(keys((t) => t <= i))}${paint.dim("…")}`;
+    if (i === end - 1 && cutBelow) return `${gutter(keys((t) => t >= i))}${paint.dim("…")}`;
+    if (i === at) return paint.accent(`▶ ${row}`);
     return `${gutter(keys((t) => t === i))}${row}`;
   });
 }

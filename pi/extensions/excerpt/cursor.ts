@@ -33,6 +33,9 @@ const LEVEL: Record<Kind, number> = {
   cell: 5,
 };
 
+// The first level below sections: headings, paragraphs, lists, tables, code, and quotes.
+const BLOCK = LEVEL.paragraph;
+
 // The reading units: sentences, and the rows and code lines that hold no
 // sentences. They step through each other in reading order, so moving
 // sentence by sentence doesn't skip a table.
@@ -50,7 +53,7 @@ export function flatten(root: Node): Entry[] {
 
 /** Starts on the first block, or the root when there are none. */
 export function first(entries: readonly Entry[]): Cursor {
-  const at = entries.findIndex((e) => LEVEL[e.node.kind] === LEVEL.paragraph);
+  const at = entries.findIndex((e) => LEVEL[e.node.kind] === BLOCK);
   return { at: Math.max(0, at), below: [] };
 }
 

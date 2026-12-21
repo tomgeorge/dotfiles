@@ -1,8 +1,8 @@
 // Pi has no API to re-render one transcript message or to scroll the
 // transcript, so this walks the component tree to the reply's Markdown
-// components and asks the fullscreen TUI for its ScrollView. Each lookup returns nothing when
-// Pi's internals change (or in the classic, non-fullscreen TUI), and callers
-// fall back to a full re-render without scrolling.
+// components and asks the fullscreen TUI for its ScrollView. Each lookup
+// returns nothing when Pi's internals change (or in the classic, non-fullscreen
+// TUI), and callers fall back to a full re-render without scrolling.
 
 import { Markdown, type Component, type ScrollView, type TUI } from "@earendil-works/pi-tui";
 
@@ -39,7 +39,7 @@ export function reveal(tui: TUI, transcript: Transcript, marker: string): void {
   });
   const row = markedRow(lines, replyLines, marker);
   const height = view.viewportHeight;
-  if (row === -1 || (row >= view.scrollTop && row < view.scrollTop + height)) return;
+  if (row === undefined || (row >= view.scrollTop && row < view.scrollTop + height)) return;
   view.scrollTo(Math.max(0, row - Math.floor(height / 3)), { disableFollow: true });
 }
 
@@ -48,9 +48,10 @@ export function reveal(tui: TUI, transcript: Transcript, marker: string): void {
  * use the same styling (edit diffs mark changed words in inverse), so the row
  * is found by the reply's own line, not by the marker alone.
  */
-export function markedRow(lines: readonly string[], replyLines: readonly string[], marker: string): number {
+export function markedRow(lines: readonly string[], replyLines: readonly string[], marker: string): number | undefined {
   const target = replyLines.find((line) => line.includes(marker));
-  return target === undefined ? -1 : lines.findIndex((line) => line.includes(target));
+  const row = target === undefined ? -1 : lines.findIndex((line) => line.includes(target));
+  return row === -1 ? undefined : row;
 }
 
 // Containers keep `children`; the fullscreen layout root is separate, but the
@@ -82,7 +83,9 @@ function primaryScrollView(tui: TUI): View | undefined {
 function isView(value: unknown): value is View {
   return (
     isObject(value) &&
-    ["scrollTo", "scrollToEnd", "getContentWidth"].every((m) => typeof Reflect.get(value, m) === "function")
+    ["scrollTo", "scrollToEnd", "getContentWidth"].every((m) => typeof Reflect.get(value, m) === "function") &&
+    ["scrollTop", "viewportHeight"].every((p) => typeof Reflect.get(value, p) === "number") &&
+    typeof Reflect.get(value, "isFollowingEnd") === "boolean"
   );
 }
 

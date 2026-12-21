@@ -1,10 +1,10 @@
 import { copyToClipboard, type ExtensionAPI, type SessionEntry } from "@earendil-works/pi-coding-agent";
 import { Marked } from "@earendil-works/pi-tui";
-import { outline, textOf } from "./outline.ts";
 import { contributeLeader } from "../vi-mode/leaderContract.ts";
 import { barComponent, type Picked } from "./bar.ts";
 import { flatten } from "./cursor.ts";
 import { highlight, type Mark, type Span } from "./highlight.ts";
+import { outline, textOf } from "./outline.ts";
 import { pasteable } from "./paste.ts";
 import { findTranscript, reveal } from "./transcript.ts";
 
@@ -46,11 +46,10 @@ export default function (pi: ExtensionAPI) {
       const picked = await ctx.ui.custom<Picked>((tui, theme, keys, done) => {
         const transcript = findTranscript(tui, text);
         const following = transcript.view?.isFollowingEnd ?? false;
-        const redraw = () => {
+        // Re-renders the reply so the transformer draws the current selection.
+        const rerender = () => {
           if (transcript.replies.length > 0) transcript.replies.forEach((c) => c.invalidate());
           else tui.invalidate();
-          if (selection) reveal(tui, transcript, MARK.on);
-          tui.requestRender();
         };
         return barComponent({
           entries,
@@ -58,12 +57,15 @@ export default function (pi: ExtensionAPI) {
           keys,
           select: (node) => {
             selection = { text, span: node };
-            redraw();
+            rerender();
+            reveal(tui, transcript, MARK.on);
+            tui.requestRender();
           },
           done: (result) => {
             selection = undefined;
-            redraw();
+            rerender();
             if (following) transcript.view?.scrollToEnd();
+            tui.requestRender();
             done(result);
           },
         });
@@ -92,4 +94,3 @@ function replies(branch: readonly SessionEntry[]): string[] {
     return entry.message.content.flatMap((part) => (part.type === "text" && part.text.trim() ? [part.text.trim()] : []));
   });
 }
-

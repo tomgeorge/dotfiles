@@ -43,7 +43,7 @@ table separator rows, and code fences, isn't part of any node.
 | File | What |
 |---|---|
 | `outline.ts` | Turns Markdown into the tree, and gives the text a node stands for |
-| `table.ts` | Table cells and separator rows, for the outline and the highlight |
+| `syntax.ts` | The Markdown syntax the outline and the highlight share: list and quote markers, fences, and table cells |
 | `index.ts` | The command, the leader key, the Markdown transformer that draws the highlight, copying, and pasting |
 | `bar.ts` | The key bar: key handling and the drawn tree |
 | `cursor.ts` | The moves over the tree, and where each key would go |
