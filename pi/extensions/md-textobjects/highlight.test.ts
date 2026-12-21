@@ -30,9 +30,23 @@ test("keeps list markers, headings, and quote markers outside the mark", () => {
   assert.equal(mark("| a | b |", "| a | b |"), "[| a | b |]");
 });
 
+test("a marked code line drops its block's language, so no highlighter splits the marks", () => {
+  const code = "```go\nx := 1\n```";
+  assert.equal(mark(code, "x := 1"), "```\n[x := 1]\n```");
+  assert.equal(mark("> ```go\n> x := 1\n> ```", "x := 1"), "> ```\n> [x := 1]\n> ```", "inside a quote too");
+  assert.equal(mark("```go\nx := 1\n```\n\nText.", "Text."), "```go\nx := 1\n```\n\n[Text.]", "unmarked blocks keep theirs");
+});
+
+test("code lines are marked as code: no list, heading, emphasis, or table syntax", () => {
+  assert.equal(mark("```sh\n# a comment\n```", "# a comment"), "```\n[# a comment]\n```");
+  assert.equal(mark("```\n*ptr = 1\n```", "*ptr = 1"), "```\n[*ptr = 1]\n```");
+  const pipes = "```\na | b\n--|--\n```";
+  assert.equal(mark(pipes, "a | b\n--|--"), "```\n[a | b]\n[--|--]\n```");
+});
+
 test("marks table cells one by one and leaves fences and separators untouched", () => {
   const code = "```bash\nx=1\n```";
-  assert.equal(mark(code, code), "```bash\n[x=1]\n```");
+  assert.equal(mark(code, code), "```\n[x=1]\n```");
   const table = "| a |\n|---|\n| b |";
   assert.equal(mark(table, table), "| [a] |\n|---|\n| [b] |");
 });
@@ -45,7 +59,9 @@ test("highlighting any node keeps the Markdown structure", async () => {
   const { flatten } = await import("./cursor.ts");
   const Marked = await testMarked();
   const ANSI = { on: "\x1b[7m", off: "\x1b[27m" };
-  const html = (md: string) => new Marked().parse(md, { async: false }).replaceAll(ANSI.on, "").replaceAll(ANSI.off, "");
+  // A code block with a marked line loses its language on purpose; see highlight.ts.
+  const html = (md: string) =>
+    new Marked().parse(md, { async: false }).replaceAll(ANSI.on, "").replaceAll(ANSI.off, "").replace(/ class="language-\w+"/g, "");
   const src = [
     "## Results with **bold**",
     "",
