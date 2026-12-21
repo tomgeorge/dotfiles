@@ -4,7 +4,7 @@
 
 import { truncateToWidth } from "@earendil-works/pi-tui";
 import { first, moves, type Cursor, type Entry, type Move } from "./cursor.ts";
-import type { Node } from "../md-textobjects/outline.ts";
+import type { Node } from "./outline.ts";
 
 export type Picked = { action: "quote" | "copy"; node: Node } | undefined;
 

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { expand, first, flatten, moves, shrink, step, type Cursor, type Entry } from "./cursor.ts";
-import { outline, textOf, type Lex, type Node } from "../md-textobjects/outline.ts";
-import { testMarked } from "../md-textobjects/test-marked.ts";
+import { outline, textOf, type Lex, type Node } from "./outline.ts";
+import { testMarked } from "./test-marked.ts";
 
 const SRC = `Intro paragraph. It has, e.g. an abbreviation. Third!
 

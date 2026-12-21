@@ -3,8 +3,8 @@ import { test } from "node:test";
 // Installs stand-ins for Pi's packages; bar.ts imports pi-tui, so it's loaded after.
 import "../test-support/fake-pi.ts";
 import { flatten } from "./cursor.ts";
-import { outline } from "../md-textobjects/outline.ts";
-import { testMarked } from "../md-textobjects/test-marked.ts";
+import { outline } from "./outline.ts";
+import { testMarked } from "./test-marked.ts";
 
 const { barComponent, treeRows } = await import("./bar.ts");
 

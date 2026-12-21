@@ -34,11 +34,16 @@ At sentence level, `j` and `k` also stop on table rows and code lines, so moving
 sentence by sentence doesn't skip them. At other levels, `j` moves past the
 selected node's contents: from a list, it goes to the block after the list.
 
-The tree comes from [`md-textobjects`](../md-textobjects/README.md), which turns
-Markdown into data and knows nothing about Pi. Everything else is here:
+The tree is built from the reply's Markdown source: blocks from the `marked`
+lexer that pi-tui re-exports, and sentences from `Intl.Segmenter`. Every node is
+a `[start, end)` span of the source, so highlighting and quoting copy it
+exactly. Syntax that isn't worth quoting, such as list markers, quote markers,
+table separator rows, and code fences, isn't part of any node.
 
 | File | What |
 |---|---|
+| `outline.ts` | Turns Markdown into the tree, and gives the text a node stands for |
+| `table.ts` | Table cells and separator rows, for the outline and the highlight |
 | `index.ts` | The command, the leader key, the Markdown transformer that draws the highlight, copying, and pasting |
 | `bar.ts` | The key bar: key handling and the drawn tree |
 | `cursor.ts` | The moves over the tree, and where each key would go |
@@ -51,4 +56,5 @@ Pi has no API to re-render one message or to scroll the transcript, so
 TUI for its scroll view. If a Pi upgrade breaks either lookup, picking still
 works, but it re-renders the whole transcript and doesn't scroll.
 
-Checks: `node --test pi/extensions/excerpt/*.test.ts pi/extensions/md-textobjects/*.test.ts`
+Checks: `node --test pi/extensions/excerpt/*.test.ts`. The tests load `marked`
+from the Pi install on `PATH`, since this repo has no `node_modules`.

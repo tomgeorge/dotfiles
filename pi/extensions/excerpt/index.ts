@@ -1,6 +1,6 @@
 import { copyToClipboard, type ExtensionAPI, type SessionEntry } from "@earendil-works/pi-coding-agent";
 import { Marked } from "@earendil-works/pi-tui";
-import { outline, textOf } from "../md-textobjects/outline.ts";
+import { outline, textOf } from "./outline.ts";
 import { contributeLeader } from "../vi-mode/leaderContract.ts";
 import { barComponent, type Picked } from "./bar.ts";
 import { flatten } from "./cursor.ts";

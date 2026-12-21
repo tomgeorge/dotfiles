@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { Token } from "marked";
+import type { Token } from "@earendil-works/pi-tui";
 
 type MarkedClass = new () => { lexer(src: string): Token[]; parse(src: string, options: { async: false }): string };
 

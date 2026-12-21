@@ -54,8 +54,8 @@ test("marks table cells one by one and leaves fences and separators untouched", 
 // Property: highlighting any node must not change how marked reads the Markdown.
 // Rendered to HTML with the mark codes removed, it matches the original.
 test("highlighting any node keeps the Markdown structure", async () => {
-  const { testMarked } = await import("../md-textobjects/test-marked.ts");
-  const { outline } = await import("../md-textobjects/outline.ts");
+  const { testMarked } = await import("./test-marked.ts");
+  const { outline } = await import("./outline.ts");
   const { flatten } = await import("./cursor.ts");
   const Marked = await testMarked();
   const ANSI = { on: "\x1b[7m", off: "\x1b[27m" };

@@ -1,7 +1,7 @@
 // Moves a selection over an outline the way tree-sitter textobjects do: siblings
 // in document order, out to the enclosing node, and back in.
 
-import type { Kind, Node } from "../md-textobjects/outline.ts";
+import type { Kind, Node } from "./outline.ts";
 
 /** One node in document (preorder) order, with its parent's index. */
 export interface Entry {

@@ -4,7 +4,7 @@
 // Every node is a [start, end) span of the source, so the view can highlight
 // it and the quote can copy it verbatim.
 
-import type { Token, Tokens } from "marked";
+import type { Token, Tokens } from "@earendil-works/pi-tui";
 import { cells } from "./table.ts";
 
 export type Kind =
