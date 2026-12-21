@@ -1,8 +1,10 @@
 # md-textobjects
 
-Textobjects for Markdown: a tree of selectable spans over a Markdown string,
-and moves over it, in the spirit of tree-sitter textobjects. The `excerpt`
-extension uses it to select part of a reply in place.
+Turns a Markdown string into a tree of spans: sections, blocks, list items,
+table rows and cells, code lines, and sentences, in the spirit of tree-sitter
+textobjects. It gives data only; how to move over the tree and how to show it
+are up to the caller. The `excerpt` extension uses it to select part of a reply
+in place.
 
 This is not an extension. It has no `index.ts` and isn't in the extension list in
 `nix/modules/features/pi.nix`, so Pi never loads it. Extensions import its files
@@ -12,10 +14,7 @@ or from an extension, and the only outside dependency is `marked`'s types.
 | File | What |
 |---|---|
 | `outline.ts` | `outline(src, lex)` builds the tree. `textOf(src, node)` gives the text a node stands for. |
-| `cursor.ts` | `flatten` the tree, then `first`, `step`, `expand`, and `shrink` move a cursor over it. `moves` says where each move would go. |
-| `highlight.ts` | `highlight(src, span, mark)` wraps a span in marks and keeps the Markdown's structure. |
-| `quote.ts` | `blockquote(text)` turns a selection into a `>` quote. |
-| `table.ts` | Table cells and separator rows, shared by the outline and the highlight. |
+| `table.ts` | `cells(line)` and the separator-row pattern, for callers that work with table rows too. |
 
 ## The tree
 
@@ -45,16 +44,6 @@ import { outline } from "../md-textobjects/outline.ts";
 
 const tree = outline(src, (s) => new Marked().lexer(s));
 ```
-
-## Moves
-
-- `step` moves to the next or previous node of the same level in document order.
-  Sentences, table rows, and code lines count as one level, the reading units,
-  so moving sentence by sentence doesn't skip a table. Stepping skips the
-  current node's descendants and ancestors.
-- `expand` moves out to the nearest ancestor that covers more text.
-- `shrink` moves back to the node expanded from, or into the first child that
-  covers less text.
 
 Checks: `node --test pi/extensions/md-textobjects/*.test.ts`. The tests load
 `marked` from the Pi install on `PATH`, since this repo has no `node_modules`.

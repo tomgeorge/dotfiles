@@ -3,7 +3,7 @@
 // types, with the selection marked and each key beside the row it moves to.
 
 import { truncateToWidth } from "@earendil-works/pi-tui";
-import { first, moves, type Cursor, type Entry, type Move } from "../md-textobjects/cursor.ts";
+import { first, moves, type Cursor, type Entry, type Move } from "./cursor.ts";
 import type { Node } from "../md-textobjects/outline.ts";
 
 export type Picked = { action: "quote" | "copy"; node: Node } | undefined;

@@ -1,4 +1,4 @@
-import { cells, TABLE_SEPARATOR } from "./table.ts";
+import { cells, TABLE_SEPARATOR } from "../md-textobjects/table.ts";
 
 // Marks a span of Markdown with terminal styling while keeping it the same
 // Markdown: each line is wrapped on its own, after any list marker, heading

@@ -34,11 +34,17 @@ At sentence level, `j` and `k` also stop on table rows and code lines, so moving
 sentence by sentence doesn't skip them. At other levels, `j` moves past the
 selected node's contents: from a list, it goes to the block after the list.
 
-The tree, the moves, the highlight, and the quote come from
-[`md-textobjects`](../md-textobjects/README.md), which knows nothing about Pi.
-This extension adds the Pi side: the command and leader key, the key bar, and a
-Markdown transformer that draws the highlight by wrapping the selected span in
-inverse video.
+The tree comes from [`md-textobjects`](../md-textobjects/README.md), which turns
+Markdown into data and knows nothing about Pi. Everything else is here:
+
+| File | What |
+|---|---|
+| `index.ts` | The command, the leader key, the Markdown transformer that draws the highlight, copying, and pasting |
+| `bar.ts` | The key bar: key handling and the drawn tree |
+| `cursor.ts` | The moves over the tree, and where each key would go |
+| `highlight.ts` | Marks the selected span in the reply's Markdown without changing its structure |
+| `paste.ts` | The selection as a `>` quote, fitted to the editor's draft |
+| `transcript.ts` | Pi internals: re-rendering one reply and scrolling to the selection |
 
 Pi has no API to re-render one message or to scroll the transcript, so
 `transcript.ts` finds the reply's Markdown components and asks the fullscreen

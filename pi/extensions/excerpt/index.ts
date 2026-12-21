@@ -1,11 +1,10 @@
 import { copyToClipboard, type ExtensionAPI, type SessionEntry } from "@earendil-works/pi-coding-agent";
 import { Marked } from "@earendil-works/pi-tui";
-import { flatten } from "../md-textobjects/cursor.ts";
-import { highlight, type Mark, type Span } from "../md-textobjects/highlight.ts";
 import { outline, textOf } from "../md-textobjects/outline.ts";
-import { blockquote } from "../md-textobjects/quote.ts";
 import { contributeLeader } from "../vi-mode/leaderContract.ts";
 import { barComponent, type Picked } from "./bar.ts";
+import { flatten } from "./cursor.ts";
+import { highlight, type Mark, type Span } from "./highlight.ts";
 import { pasteable } from "./paste.ts";
 import { findTranscript, reveal } from "./transcript.ts";
 
@@ -70,7 +69,7 @@ export default function (pi: ExtensionAPI) {
         });
       });
 
-      if (picked?.action === "quote") ctx.ui.pasteToEditor(pasteable(blockquote(textOf(text, picked.node)), ctx.ui.getEditorText()));
+      if (picked?.action === "quote") ctx.ui.pasteToEditor(pasteable(textOf(text, picked.node), ctx.ui.getEditorText()));
       if (picked?.action === "copy") {
         try {
           await copyToClipboard(textOf(text, picked.node));
