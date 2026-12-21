@@ -96,6 +96,7 @@ in
         extensions = [
           "advisor"
           "crew"
+          "excerpt"
           "goal"
           "handoff"
           "hey-organize"
