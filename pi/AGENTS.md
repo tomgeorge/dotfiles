@@ -21,9 +21,9 @@
 - Global git config signs commits with gpg. Test helpers that commit in temp repos must pass `-c commit.gpgsign=false`, or they hang when the gpg cache is cold.
 
 ## Git
-- Never commit, push, rebase, or rewrite history unless asked.
+- Never push, rebase, or rewrite history unless asked.
 - Never commit secrets or credentials.
-- Commit messages: imperative mood, short subject line, and a body that explains why.
+- Commit messages: conventional commits, imperative mood, short subject line, and a body that explains why.
 - Before writing a commit message or opening/editing a PR, read the `google-style` and `writing-clearly-and-concisely` skills and apply them.
 - Create worktrees at `~/git/worktrees/<repo>/<branch>`, with `/` in the branch name replaced by `-`: `git worktree add ~/git/worktrees/dotfiles/feat-go-herdrkit feat/go-herdrkit`.
 
