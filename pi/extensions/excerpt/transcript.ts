@@ -23,14 +23,34 @@ export function findTranscript(tui: TUI, text: string): Transcript {
   };
 }
 
-/** Scrolls the first line containing `marker` into view, a third of the way down, unless it's already visible. */
-export function reveal(tui: TUI, view: View, marker: string): void {
-  const doc = Reflect.get(view, "child");
-  if (!isComponent(doc)) return;
-  const row = doc.render(view.getContentWidth(tui.terminal.columns)).findIndex((line) => line.includes(marker));
+/**
+ * Scrolls the reply's first marked line into view, a third of the way down,
+ * unless it's already visible.
+ */
+export function reveal(tui: TUI, transcript: Transcript, marker: string): void {
+  const { view, replies } = transcript;
+  const doc = view && Reflect.get(view, "child");
+  if (!view || !isComponent(doc)) return;
+  const lines = doc.render(view.getContentWidth(tui.terminal.columns));
+  // Rendering the transcript refreshed each Markdown component's cached lines.
+  const replyLines = replies.flatMap((c) => {
+    const cached: unknown = Reflect.get(c, "cachedLines");
+    return Array.isArray(cached) ? cached.filter((l): l is string => typeof l === "string") : [];
+  });
+  const row = markedRow(lines, replyLines, marker);
   const height = view.viewportHeight;
   if (row === -1 || (row >= view.scrollTop && row < view.scrollTop + height)) return;
   view.scrollTo(Math.max(0, row - Math.floor(height / 3)), { disableFollow: true });
+}
+
+/**
+ * The transcript row showing the reply's first marked line. Other messages can
+ * use the same styling (edit diffs mark changed words in inverse), so the row
+ * is found by the reply's own line, not by the marker alone.
+ */
+export function markedRow(lines: readonly string[], replyLines: readonly string[], marker: string): number {
+  const target = replyLines.find((line) => line.includes(marker));
+  return target === undefined ? -1 : lines.findIndex((line) => line.includes(target));
 }
 
 // Containers keep `children`; the fullscreen layout root is separate, but the

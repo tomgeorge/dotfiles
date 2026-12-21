@@ -48,7 +48,7 @@ export default function (pi: ExtensionAPI) {
         const redraw = () => {
           if (transcript.replies.length > 0) transcript.replies.forEach((c) => c.invalidate());
           else tui.invalidate();
-          if (selection && transcript.view) reveal(tui, transcript.view, MARK.on);
+          if (selection) reveal(tui, transcript, MARK.on);
           tui.requestRender();
         };
         return barComponent({
