@@ -31,7 +31,7 @@ const MOVE_KEYS: readonly { move: Move; key: string; keys: readonly string[]; id
 ];
 const HINT = " hjkl move · y copy · ⏎ quote · esc";
 // A taller tree shows this many rows around the selection, so the bar stays short.
-const MAX_TREE_ROWS = 13;
+const MAX_TREE_ROWS = 10;
 
 export function barComponent(o: BarOptions) {
   let cursor: Cursor = first(o.entries);

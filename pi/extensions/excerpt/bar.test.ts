@@ -52,7 +52,7 @@ test("a tall tree shows the rows around the selection", () => {
   const { bar } = open(tall);
   for (let i = 0; i < 10; i++) bar.handleInput("j");
   const tree = bar.render(60).slice(1, -1);
-  assert.equal(tree.length, 13);
+  assert.equal(tree.length, 10);
   assert.deepEqual([tree[0], tree.at(-1)], ["<h> …", "  …"], "cut off above and below; h goes up to the reply, above the window");
   assert.equal(tree.filter((row) => row.startsWith("<▶")).length, 1, "the selection is in view");
 });
