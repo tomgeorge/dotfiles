@@ -23,7 +23,14 @@ keep it in view. While you pick, a key bar replaces the editor:
 
 The levels, from outermost to innermost, are the reply, sections (a heading and
 the blocks after it), blocks (paragraphs, lists, tables, code, block quotes, and
-headings), parts (list items, table rows, and code lines), and sentences.
+headings), parts (list items, table rows, and code lines), sentences, and table
+cells. Block quotes and list items hold blocks of their own, so a list item can
+contain paragraphs, a nested list, or code, as in tree-sitter-markdown's tree.
+A list item or block quote with one paragraph goes straight to its sentences.
+
+At sentence level, `j` and `k` also stop on table rows and code lines, so moving
+sentence by sentence doesn't skip them. At other levels, `j` moves past the
+selected node's contents: from a list, it goes to the block after the list.
 
 The tree comes from the reply's Markdown source. Blocks come from the `marked`
 lexer that pi-tui re-exports, and sentences come from `Intl.Segmenter`. A

@@ -65,6 +65,12 @@ test("list items exclude the marker from their sentences", () => {
   assert.deepEqual(list.children[0].children.map(text), ["notes.txt: blocked.", "Another sentence."]);
 });
 
+test("block quote sentences leave out the quote markers", () => {
+  const src = "> One sentence that\n> wraps. Two.\n> Three.";
+  const quote = outline(src, lex).children[0];
+  assert.deepEqual(quote.children.map((n) => textOf(src, n)), ["One sentence that wraps.", "Two.", "Three."]);
+});
+
 test("table rows skip the separator, code lines skip the fences", () => {
   const [, , , table, code] = root.children[1].children;
   assert.deepEqual(table.children.map(text), ["| Tool | Code |", "| grep | 1 |"]);
@@ -80,6 +86,26 @@ test("j/k step through same-level nodes across parents", () => {
   assert.equal(text(at(first(entries))), text(root.children[0]));
 });
 
+test("sentence by sentence, j/k also stops on table rows and code lines", () => {
+  const path = (from: Cursor, keys: number, direction: 1 | -1) => {
+    const seen: string[] = [];
+    let c = from;
+    for (let i = 0; i < keys; i++) {
+      c = step(entries, c, direction);
+      seen.push(text(at(c)));
+    }
+    return seen;
+  };
+  assert.deepEqual(path(find("sentence", "config.yaml: allowed."), 4, 1), [
+    "| Tool | Code |",
+    "| grep | 1 |",
+    "retry() {",
+    "  local n=0",
+  ]);
+  assert.deepEqual(path(find("line", "}"), 2, 1), ["Text.", "Green tea."], "skips headings");
+  assert.deepEqual(path(find("row", "| Tool"), 1, -1), ["config.yaml: allowed."]);
+});
+
 test("expand skips same-span ancestors and shrink retraces", () => {
   const sentence = find("sentence", "Text.");
   const out = expand(entries, sentence);
@@ -90,4 +116,62 @@ test("expand skips same-span ancestors and shrink retraces", () => {
   const item = find("item", "- notes");
   assert.equal(text(at(shrink(entries, item))), "notes.txt: blocked.");
   assert.equal(expand(entries, { at: 0, below: [] }).at, 0, "the root has nowhere to go");
+});
+
+const NESTED = `> First quoted paragraph. Still first.
+>
+> Second quoted paragraph.
+
+1. First item, first paragraph.
+
+   First item, second paragraph.
+
+   - Nested one.
+   - Nested two.
+
+   \`\`\`sh
+   echo hi
+   \`\`\`
+2. Second item.
+
+| Key | Value |
+|-----|-------|
+| a | b |
+`;
+
+test("block quotes and list items hold blocks of their own, like tree-sitter's", () => {
+  const tree = outline(NESTED, lex);
+  const shape = (n: Node): unknown =>
+    n.children.length === 0 ? `${n.kind}: ${textOf(NESTED, n)}` : { [n.kind]: n.children.map(shape) };
+  assert.deepEqual(tree.children.map(shape), [
+    { blockquote: [
+      { paragraph: ["sentence: First quoted paragraph.", "sentence: Still first."] },
+      { paragraph: ["sentence: Second quoted paragraph."] },
+    ] },
+    { list: [
+      { item: [
+        { paragraph: ["sentence: First item, first paragraph."] },
+        { paragraph: ["sentence: First item, second paragraph."] },
+        { list: [{ item: ["sentence: Nested one."] }, { item: ["sentence: Nested two."] }] },
+        { code: ["line: echo hi"] },
+      ] },
+      { item: ["sentence: Second item."] },
+    ] },
+    { table: [
+      { row: ["cell: Key", "cell: Value"] },
+      { row: ["cell: a", "cell: b"] },
+    ] },
+  ]);
+});
+
+test("j/k skips a node's own descendants and ancestors", () => {
+  const es = flatten(outline(NESTED, lex));
+  const t = (c: Cursor) => textOf(NESTED, es[c.at].node);
+  const findIn = (kind: Node["kind"], s: string): Cursor => ({
+    at: es.findIndex((e) => e.node.kind === kind && textOf(NESTED, e.node).startsWith(s)),
+    below: [],
+  });
+  assert.ok(t(step(es, findIn("list", "1."), 1)).startsWith("| Key"), "from the list to the table, past its paragraphs");
+  assert.equal(t(step(es, findIn("paragraph", "First item, first"), 1)), "First item, second paragraph.");
+  assert.equal(t(step(es, findIn("cell", "Value"), 1)), "a");
 });

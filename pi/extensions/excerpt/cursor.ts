@@ -15,8 +15,8 @@ export interface Cursor {
   readonly below: readonly number[];
 }
 
-// j/k step between nodes at the same depth class, so "next sentence" crosses
-// paragraphs and "next block" crosses sections.
+// j/k step between nodes at the same depth class, so "next item" crosses lists
+// and "next block" crosses sections.
 const LEVEL: Record<Kind, number> = {
   message: 0,
   section: 1,
@@ -30,7 +30,13 @@ const LEVEL: Record<Kind, number> = {
   row: 3,
   line: 3,
   sentence: 4,
+  cell: 5,
 };
+
+// The reading units: sentences, and the rows and code lines that hold no
+// sentences. They step through each other in reading order, so moving
+// sentence by sentence doesn't skip a table.
+const UNITS: ReadonlySet<Kind> = new Set(["sentence", "row", "line"]);
 
 export function flatten(root: Node): Entry[] {
   const entries: Entry[] = [];
@@ -48,12 +54,30 @@ export function first(entries: readonly Entry[]): Cursor {
   return { at: Math.max(0, at), below: [] };
 }
 
+/**
+ * The next or previous node like this one, in document order. Forward skips
+ * the node's own descendants and backward its ancestors, so j from a list
+ * moves past the list, not into the paragraphs of its items.
+ */
 export function step(entries: readonly Entry[], cursor: Cursor, direction: 1 | -1): Cursor {
-  const level = LEVEL[entries[cursor.at].node.kind];
+  const kind = entries[cursor.at].node.kind;
+  const isPeer = (k: Kind) => (UNITS.has(kind) ? UNITS.has(k) : LEVEL[k] === LEVEL[kind]);
   for (let i = cursor.at + direction; i >= 0 && i < entries.length; i += direction) {
-    if (LEVEL[entries[i].node.kind] === level) return { at: i, below: [] };
+    if (isPeer(entries[i].node.kind) && !isAncestor(entries, i, cursor.at) && !isAncestor(entries, cursor.at, i)) {
+      return { at: i, below: [] };
+    }
   }
   return cursor;
+}
+
+function isAncestor(entries: readonly Entry[], ancestor: number, of: number): boolean {
+  for (let p = entries[of].parent; p !== undefined; p = entries[p].parent) if (p === ancestor) return true;
+  return false;
+}
+
+// In preorder a node's first child, when it has one, comes right after it.
+function hasChildren(entries: readonly Entry[], at: number): boolean {
+  return entries[at + 1]?.parent === at;
 }
 
 /** Out to the nearest ancestor that covers more text. */
@@ -70,8 +94,7 @@ export function shrink(entries: readonly Entry[], cursor: Cursor): Cursor {
   if (back !== undefined) return { at: back, below: cursor.below.slice(0, -1) };
   const here = entries[cursor.at].node;
   let at = cursor.at;
-  // In preorder a node's first child, when it has one, comes right after it.
-  while (entries[at + 1]?.parent === at) {
+  while (hasChildren(entries, at)) {
     at += 1;
     if (!sameSpan(entries[at].node, here)) return { at, below: [] };
   }
