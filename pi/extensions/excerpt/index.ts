@@ -5,6 +5,7 @@ import { barComponent, type Picked } from "./bar.ts";
 import { flatten } from "./cursor.ts";
 import { highlight, type Mark, type Span } from "./highlight.ts";
 import { outline, textOf } from "./outline.ts";
+import { asQuote } from "./quote.ts";
 import { findTranscript, reveal } from "./transcript.ts";
 
 const MARK: Mark = { on: "\x1b[7m", off: "\x1b[27m" };
@@ -68,7 +69,7 @@ export default function (pi: ExtensionAPI) {
         });
       });
 
-      if (picked?.action === "quote") ctx.ui.pasteToEditor(asQuote(textOf(text, picked.node)));
+      if (picked?.action === "quote") ctx.ui.pasteToEditor(asQuote(textOf(text, picked.node), ctx.ui.getEditorText()));
       if (picked?.action === "copy") {
         try {
           await copyToClipboard(textOf(text, picked.node));
@@ -92,7 +93,3 @@ function replies(branch: readonly SessionEntry[]): string[] {
   });
 }
 
-// A trailing blank line ends the quote, so what's typed next isn't swallowed into it.
-function asQuote(text: string): string {
-  return `${text.split("\n").map((line) => (line ? `> ${line}` : ">")).join("\n")}\n\n`;
-}
