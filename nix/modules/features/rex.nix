@@ -1,17 +1,44 @@
 { inputs, ... }:
 
+let
+  # Each entry in rex/ goes to ~/.config/rex/: files one by one, and
+  # directories whole. Not rex/ itself, because Rex writes its own files
+  # (ssh_config, backups) into ~/.config/rex. Block modules live in rex/blocks/,
+  # so on a Mac a new one needs only `git add` and `rex config reload`, no
+  # rebuild. A new top-level entry still needs a rebuild.
+  rexDir = ../../../rex;
+  rexFiles = builtins.attrNames (builtins.readDir rexDir);
+  # source maps an entry name to what xdg.configFile links it to.
+  rexConfigFiles =
+    source:
+    builtins.listToAttrs (
+      map (name: {
+        name = "rex/${name}";
+        value.source = source name;
+      }) rexFiles
+    );
+  storeCopy = name: rexDir + "/${name}";
+in
 {
   flake.modules = {
     # Macs: Rex.app (installed from its DMG; nothing packages the app yet) runs
     # the server and ships its own rex, so Nix only writes the config.
-    homeManager.rexApp = {
-      imports = [ inputs.rex.homeManagerModules.default ];
-      programs.rex = {
-        enable = true;
-        package = null;
-        config = ../../../rex/init.lua;
+    homeManager.rexApp =
+      { config, ... }:
+      let
+        # Live symlinks into the checkout, as pi.nix does, so a Lua edit needs
+        # only `rex config reload` (block plugins reload on save).
+        live =
+          name: config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/git/dotfiles/rex/${name}";
+      in
+      {
+        imports = [ inputs.rex.homeManagerModules.default ];
+        programs.rex = {
+          enable = true;
+          package = null;
+        };
+        xdg.configFile = rexConfigFiles live;
       };
-    };
 
     # The Rex CLI for the cloud workstations; rexServer runs their server.
     # NixOS hosts use nixos.rex below instead.
@@ -42,7 +69,7 @@
         home = config.home.homeDirectory;
       in
       {
-        programs.rex.config = ../../../rex/init.lua;
+        xdg.configFile = rexConfigFiles storeCopy;
         # ssh logins here get no logind session, so without this the CLI (and
         # systemctl --user) can't find the user manager's runtime dir.
         home.sessionVariablesExtra = ''
@@ -78,7 +105,7 @@
           {
             # ~/.ssh/config isn't managed by home-manager; `rex terminfo setup` adds the guard by hand.
             programs.rex.sshGuard = false;
-            programs.rex.config = ../../../rex/init.lua;
+            xdg.configFile = rexConfigFiles storeCopy;
             services.rex = {
               enable = true;
               # Rex's own tailnet node, for the Mac and phone apps. First start
