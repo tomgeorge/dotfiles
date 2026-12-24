@@ -12,6 +12,7 @@
         tom
         fish
         rex
+        pi-roam
       ]);
 
       nixpkgs.config.allowUnfree = true;
