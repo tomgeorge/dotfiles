@@ -11,6 +11,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Only for pi-roam's Node: it needs 26.15.1, which nixpkgs-unstable doesn't
+    # have yet. Drop this once `nixpkgs` does (flake-parts/packages.nix).
+    nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-unstable-small";
     # shortcut: babashka (graalvm native-image) fails against glibc 2.44's static libs
     # in newer nixpkgs; drop this and its use in langs.nix once babashka builds again.
     nixpkgs-babashka.url = "github:NixOS/nixpkgs/93a9ed0a866099a230ed5146a5bb7d16fd5c9b14";

@@ -318,6 +318,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-small": {
+      "locked": {
+        "lastModified": 1798044638,
+        "narHash": "sha256-JOsc7SUoEr+BGMUP5t9LaRin3yTlg3ulLw74i2LN/Tg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "a48263920bd0e5a4d268fbee6c177f240e631321",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable-small",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1795249095,
@@ -403,6 +419,7 @@
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-babashka": "nixpkgs-babashka",
+        "nixpkgs-small": "nixpkgs-small",
         "noctalia": "noctalia",
         "rex": "rex"
       }
