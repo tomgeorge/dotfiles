@@ -5,29 +5,12 @@
 
 {
   flake.modules = {
+    # The window manager comes from the host: darwin.dinky or darwin.spaceman.
     darwin.desktop =
-      { pkgs, ... }:
+      { ... }:
       {
-        imports = [ inputs.self.modules.darwin.codesign ];
-
-        environment.systemPackages = [
-          # Lands in /Applications/Nix Apps; dinky adds itself as a login item on first run.
-          inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.dinky
+        homebrew.casks = [
         ];
-        # A window manager needs Accessibility; a stable signature keeps the
-        # grant across rebuilds.
-        codesign.apps = [ "dinky.app" ];
-
-        # Reads ~/.config/sketchybar, linked from dotfiles by link.sh.
-        services.sketchybar.enable = true;
-
-        # Settings dinky relies on (`dinky doctor` checks them). Keep Space order
-        # fixed so workspace numbers hold, and let Cmd-Tab and Dock clicks use
-        # dinky's fast Space switch instead of the slide.
-        system.defaults.dock.mru-spaces = false;
-        system.defaults.CustomUserPreferences."com.apple.dock".workspaces-auto-swoosh = false;
-        # SketchyBar takes the menu bar's place.
-        system.defaults.NSGlobalDomain._HIHideMenuBar = true;
       };
 
     nixos.desktop = {

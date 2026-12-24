@@ -11,6 +11,7 @@
         apps
         work-apps
         desktop
+        dinky
         fish
         fonts
         shellTools
