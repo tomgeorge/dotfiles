@@ -8,6 +8,22 @@ import { findYnabNamesInResult, ynabRows, type YnabNames } from "./ynab.ts";
 
 const ALLOWLIST = fileURLToPath(new URL("./readonly.json", import.meta.url));
 
+// Session entry holding names learned from one tool result, so /reload and
+// resume don't forget them. Not part of the model's context.
+const NAMES_ENTRY = "mcp-confirm-names";
+type Service = "todoist" | "ynab";
+
+/** The [id, name] pairs in a saved entry's data, dropping anything malformed. */
+function savedNames(data: unknown): { service: Service; pairs: [string, string][] } | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const { service, pairs } = data as Record<string, unknown>;
+  if ((service !== "todoist" && service !== "ynab") || !Array.isArray(pairs)) return undefined;
+  const valid = pairs.filter(
+    (p): p is [string, string] => Array.isArray(p) && p.length === 2 && typeof p[0] === "string" && typeof p[1] === "string",
+  );
+  return { service, pairs: valid };
+}
+
 // Asks before any MCP tool call that its server doesn't mark read-only, so the
 // model can't post to Slack (or write elsewhere) without a human yes. Codemode
 // script calls pass through tool_call too, so they are gated the same way.
@@ -23,17 +39,33 @@ export default function (pi: ExtensionAPI) {
 
   // Names Todoist and YNAB have returned this session, so prompts can show them instead of IDs:
   // Todoist tasks, projects, and sections; YNAB plans, accounts, categories, payees, and transactions.
-  let todoistNames: TodoistNames = new Map();
-  let ynabNames: YnabNames = new Map();
+  // Saved to the session as they're learned and rebuilt from the branch on start.
+  const names: Record<Service, Map<string, string>> = { todoist: new Map(), ynab: new Map() };
+  const todoistNames: TodoistNames = names.todoist;
+  const ynabNames: YnabNames = names.ynab;
+
+  pi.on("session_start", (_event, ctx) => {
+    names.todoist.clear();
+    names.ynab.clear();
+    for (const entry of ctx.sessionManager.getBranch()) {
+      if (entry.type !== "custom" || entry.customType !== NAMES_ENTRY) continue;
+      const saved = savedNames(entry.data);
+      if (saved) for (const [id, name] of saved.pairs) names[saved.service].set(id, name);
+    }
+  });
+
+  const learn = (service: Service, found: [string, string][]) => {
+    const known = names[service];
+    const fresh = found.filter(([id, name]) => known.get(id) !== name);
+    if (fresh.length === 0) return;
+    for (const [id, name] of fresh) known.set(id, name);
+    pi.appendEntry(NAMES_ENTRY, { service, pairs: fresh });
+  };
+
   pi.on("tool_result", (event) => {
     if (event.isError) return;
-    if (event.toolName.startsWith("mcp__todoist__")) {
-      const found = findTodoistNames(event.structuredContent);
-      if (found.length > 0) todoistNames = new Map([...todoistNames, ...found]);
-    } else if (event.toolName.startsWith("mcp__ynab__")) {
-      const found = findYnabNamesInResult(event.structuredContent);
-      if (found.length > 0) ynabNames = new Map([...ynabNames, ...found]);
-    }
+    if (event.toolName.startsWith("mcp__todoist__")) learn("todoist", findTodoistNames(event.structuredContent));
+    else if (event.toolName.startsWith("mcp__ynab__")) learn("ynab", findYnabNamesInResult(event.structuredContent));
   });
 
   pi.on("tool_call", async (event, ctx) => {

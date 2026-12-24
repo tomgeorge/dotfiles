@@ -9,10 +9,19 @@ type Tool = { name: string; annotations?: { readOnlyHint?: unknown } };
 type Handler = (event: unknown, ctx: unknown) => Promise<unknown>;
 
 // Pins the gate end to end: which calls pass, which ask, and what they say.
-function gate(tools: Tool[], answer = false) {
+type Entry = { type: string; customType?: string; data?: unknown };
+
+// `session` stands in for the session file: appendEntry writes to it, and a
+// fresh gate over the same array is a /reload.
+function gate(tools: Tool[], answer = false, session: Entry[] = []) {
   const handlers = new Map<string, Handler>();
-  const pi = { on: (event: string, h: Handler) => { handlers.set(event, h); }, getAllTools: () => tools };
+  const pi = {
+    on: (event: string, h: Handler) => { handlers.set(event, h); },
+    getAllTools: () => tools,
+    appendEntry: (customType: string, data: unknown) => { session.push({ type: "custom", customType, data }); },
+  };
   mcpConfirm(pi as never);
+  handlers.get("session_start")!({ type: "session_start", reason: "reload" }, { sessionManager: { getBranch: () => session } });
   const prompts: [string, string][] = [];
   const ui = { confirm: async (title: string, body: string) => (prompts.push([title, body]), answer) };
   const call = (toolName: string, input: Record<string, unknown> = {}, hasUI = true) =>
@@ -80,4 +89,21 @@ test("YNAB prompts name categories from an earlier YNAB result, even one too big
   await g.result("mcp__ynab__ynab_list_categories", { content: [{ type: "text", text: categories }] }, `${categories.slice(0, 20)}…[truncated]`);
   await g.call("mcp__ynab__ynab_update_category_budget", { month: "2026-11-01", categoryId: "c1", budgeted: 500 });
   assert.match(g.prompts[0]?.[1] ?? "", /│ category +│ Groceries +│/);
+});
+
+test("names survive a reload, saved once each, and malformed saved entries are ignored", async () => {
+  const session: Entry[] = [{ type: "custom", customType: "mcp-confirm-names", data: { service: "ynab", pairs: [["x", 1], "junk"] } }];
+  const before = gate([], false, session);
+  const plans = { content: [{ type: "text", text: JSON.stringify([{ id: "p1", name: "2026" }]) }] };
+  await before.result("mcp__ynab__ynab_list_plans", plans);
+  await before.result("mcp__ynab__ynab_list_plans", plans);
+  await before.result("mcp__todoist__find_tasks", { tasks: [{ id: "t1", content: "Buy milk" }] });
+  assert.equal(session.length, 3, "a repeat result saves nothing new");
+
+  const after = gate([], false, session);
+  await after.call("mcp__ynab__ynab_update_transaction", { planId: "p1", transactionId: "x" });
+  await after.call("mcp__todoist__complete_tasks", { ids: ["t1"] });
+  assert.match(after.prompts[0]?.[1] ?? "", /│ plan +│ 2026 +│/);
+  assert.match(after.prompts[0]?.[1] ?? "", /│ transaction │ #x \(name unknown/);
+  assert.match(after.prompts[1]?.[1] ?? "", /│ complete │ Buy milk +│/);
 });

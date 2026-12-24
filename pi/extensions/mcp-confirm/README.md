@@ -24,6 +24,12 @@ same way from YNAB's earlier results (`ynab_list_categories`,
 and category suggestions get one row per transaction; suggestions leave out the
 content fingerprint, which guards the write but isn't written.
 
+Learned names are saved to the session as `mcp-confirm-names` custom entries
+(not part of the model's context) and rebuilt from the current branch on
+start, so `/reload`, resume, and fork keep them. YNAB's plan name comes only
+from `ynab_list_plans`, and `ynab_get_transactions` omits category, account,
+and payee IDs, so those names come from the list tools.
+
 The hints are the server's claim, not verified. A tool without them counts as
 a write.
 
@@ -120,8 +126,8 @@ pi stores the tokens in `~/.pi/agent/mcp-auth.json`.
 
 `readonly.json` lists MCP tools you vouch for as read-only when their server
 doesn't mark them (exact names, or a prefix ending in `*`). They run without
-confirmation, including in print mode, which headless jobs like `pi/checkin`
-rely on. Fantastical's `queryCalendars`, `queryCalendarSets`,
+confirmation, including in print mode, which headless jobs rely
+on. Fantastical's `queryCalendars`, `queryCalendarSets`,
 `queryCalendarItems`, and `findAvailableTimes` tools are listed because the
 server sets no hints. All of clojure-mcp's tools (`mcp__clojure_mcp__*`)
 are listed although `clojure_eval` and `paren_repair` can write.
