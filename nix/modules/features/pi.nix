@@ -94,15 +94,11 @@ in
         # Machines without the checkout get a store copy instead of a live link.
         agentsMd = if config.pi.liveLinks then live "pi/AGENTS.md" else ../../../pi/AGENTS.md;
         extensions = [
-          "advisor"
-          "crew"
           "excerpt"
-          "goal"
           "handoff"
           "hey-organize"
           "mcp-confirm"
           "rex-session"
-          "subagent"
           "vi-mode"
           "watch"
           "writing-style"
