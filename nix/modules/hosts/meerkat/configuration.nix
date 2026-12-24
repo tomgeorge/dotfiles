@@ -48,9 +48,9 @@
       # and nothing outside the tailnet resolves.
       services.resolved.enable = true;
 
-      # Lets agents run nixos-rebuild over SSH, where there's no one to type a
-      # password.
-      security.sudo.wheelNeedsPassword = false;
+      # Agents run here as this user and read untrusted text such as mail, so
+      # root takes a password that only a person can type.
+      security.sudo.wheelNeedsPassword = true;
 
       system.stateVersion = "25.11";
     };
