@@ -225,10 +225,25 @@ in
 
     # MCP servers per machine. Both need hm.pi, which hm.headless imports.
     piPersonal =
-      { config, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      let
+        amazon-orders-mcp = pkgs.callPackage ../../pkgs/amazon-orders-mcp.nix { };
+      in
       {
         imports = [ sharedMcpModule ];
+
+        # On PATH for `amazon-orders login`, which saves the session the server reuses.
+        home.packages = [ amazon-orders-mcp ];
+
         pi.mcpServers = {
+          # Reads Amazon orders to categorize YNAB transactions. It takes no
+          # credentials: it reuses the session in ~/.config/amazonorders.
+          amazon-orders.command = lib.getExe amazon-orders-mcp;
           # Claude Desktop's Notes extension, which the weekly-review skill was
           # written against; it exists only while Claude Desktop has it installed.
           apple-notes = {
