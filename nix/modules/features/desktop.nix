@@ -5,7 +5,7 @@
 
 {
   flake.modules = {
-    # The window manager comes from the host: darwin.dinky or darwin.spaceman.
+    # The window manager comes from the host (darwin.spaceman).
     darwin.desktop =
       { ... }:
       {

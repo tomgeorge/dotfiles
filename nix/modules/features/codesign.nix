@@ -24,7 +24,7 @@
       options.codesign.apps = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        example = [ "dinky.app" ];
+        example = [ "Spaceman.app" ];
         description = "App bundles in /Applications/Nix Apps to re-sign after each activation.";
       };
 

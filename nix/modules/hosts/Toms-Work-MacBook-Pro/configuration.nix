@@ -11,7 +11,7 @@
         apps
         work-apps
         desktop
-        dinky
+        spaceman
         fish
         fonts
         shellTools
@@ -32,5 +32,9 @@
       };
 
       networking.hostName = "Toms-Work-MacBook-Pro";
+
+      # No SketchyBar anymore, so show the menu bar again; nix-darwin doesn't
+      # undo a setting just because it's no longer set.
+      system.defaults.NSGlobalDomain._HIHideMenuBar = false;
     };
 }

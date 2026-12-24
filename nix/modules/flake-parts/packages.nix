@@ -11,7 +11,6 @@
         inc = pkgs.callPackage ../../pkgs/inc.nix { };
       }
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-        dinky = pkgs.callPackage ../../pkgs/dinky.nix { };
         terminal-browser = pkgs.callPackage ../../pkgs/terminal-browser.nix { };
       }
       // lib.optionalAttrs (system == "x86_64-linux") {
