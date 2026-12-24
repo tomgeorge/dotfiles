@@ -19,7 +19,7 @@ This is a playbook for the Pi setup in this repository. Every tool here exists b
 | Context getting long or drifting | `/handoff <next goal>` | A fresh, focused session instead of lossy compaction |
 | Waiting on CI or a deploy | Ask for a watch ("tell me when CI finishes") | A shell check loops; the model wakes only when it's true |
 | Weekly | Weekly review, then its harness-retro step, or `/retro` | Turn repeated friction into fixes. Proposals only; I approve |
-| Mail, tasks, calendar | `pi/checkin/run.sh` runs on its own twice a day; `/checkin` on demand | Only up to 3 things that need me; otherwise silence |
+| Mail, tasks, calendar | `/checkin` on demand | Only up to 3 things that need me; otherwise silence |
 
 ## A typical feature
 
@@ -55,4 +55,3 @@ Running these tools on their own code, `.agent/plans/dogfood-agent-tools.md` fou
 - Agent definitions for pi-rex-agents: `pi/agents/`: `scout`, `reviewer`, `crew-worker`.
 - Extensions: `pi/extensions/`: `subagent`, `crew`, `goal`, `advisor`, `handoff`, `watch`, `mcp-confirm`, `hey-organize`, `vi-mode`. Shared test helpers (a fake `ExtensionAPI` and the mutation gate) are in `pi/extensions/test-support/`. A `tool_result` handler that parses MCP output must read `event.structuredContent.content` (the full `CallToolResult`); Pi cuts `event.content` in the middle past 20KB.
 - Session mining: `pi/retro/collect.ts`. Digests are written to `~/.local/state/pi-retro/`.
-- Check-in: `pi/checkin/run.sh`, scheduled by `nix/modules/features/pi-checkin.nix`. State and results are in `~/.local/state/pi-checkin/`.
